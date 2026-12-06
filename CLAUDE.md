@@ -5,7 +5,7 @@ My Windows 11 setup script. PowerShell 5.1, console only, no GUI. Started with
 
 ## How I work
 
-- I commit and push myself.
+- Claude works on a branch and opens a pull request; I merge.
 - Short and plain everywhere: code, comments, messages, docs. No em dashes or
   " -- ". Comments only where the code is not obvious. No notes to self in the
   code; they go in this file.
