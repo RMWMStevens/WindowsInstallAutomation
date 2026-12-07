@@ -47,7 +47,7 @@ https://github.com/RMWMStevens/WindowsInstallAutomation
 Made by Roel Stevens, https://roelstevens.dev
 
 logs\       one log per run. To put the settings back, paste this in PowerShell:
-            & ([scriptblock]::Create((irm https://roelie.cc/wia))) -Restore
+            & ([scriptblock]::Create((irm https://rapps.dev/wia))) -Restore
             That needs these logs. It does not put removed apps back.
 black.png   the black background, if chosen.
 '@

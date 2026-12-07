@@ -1,7 +1,7 @@
 # Notes for Claude
 
 My Windows 11 setup script. PowerShell 5.1, console only, no GUI. Started with
-`irm https://roelie.cc/wia | iex` (runs Bootstrap.ps1 from main) or Setup.cmd.
+`irm https://rapps.dev/wia | iex` (runs Bootstrap.ps1 from main) or Setup.cmd.
 
 ## How I work
 
