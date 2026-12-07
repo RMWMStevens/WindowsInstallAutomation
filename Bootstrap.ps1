@@ -1,7 +1,7 @@
-# What "irm https://roelie.cc/wia | iex" runs: downloads the repo from GitHub
+# What "irm https://rapps.dev/wia | iex" runs: downloads the repo from GitHub
 # (main) to a temp folder and starts Setup as admin in a new window. With
 # arguments:
-#   & ([scriptblock]::Create((irm https://roelie.cc/wia))) -WhatIf
+#   & ([scriptblock]::Create((irm https://rapps.dev/wia))) -WhatIf
 # All inside & { }, so nothing stays set in the PowerShell window it ran in.
 
 & {
