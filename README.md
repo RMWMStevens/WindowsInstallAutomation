@@ -33,6 +33,7 @@ update for example.
    | Apply the general tweaks (`data\tweaks-general.psd1`)?                                       | yes                     |
    | Apply the privacy settings (`data\privacy-general.psd1`)?                                    | yes                     |
    | Apply the strict privacy settings too (`data\privacy-strict.psd1`)? Not on a work PC.        | no                      |
+   | Turn off the account lockout? Not on a work PC.                                              | yes                     |
    | Update the apps from the menu that are already on this PC?                                   | no                      |
    | Remove the Xbox apps too? Say no on a gaming PC.                                             | no                      |
    | Apply my personal preferences (`data\tweaks-personal.psd1`)? Say no on someone else's PC.    | no                      |
@@ -159,9 +160,9 @@ scheduled tasks, the firewall, antivirus settings and activation.
 - **Work PC: yes** leaves Office to IT: Setup does not install or remove it,
   and keeps every Outlook (classic and new), Teams and its Outlook add-in,
   OneDrive, Quick Assist, the Microsoft 365 app and its companions, To Do,
-  Power Automate and Sticky Notes. It skips the rename and the strict privacy
-  settings, so diagnostic data, error reports, Find my device and Office's
-  online features stay the way IT set them. It leaves the Windows AI service
+  Power Automate and Sticky Notes. It skips the rename, the account lockout
+  and the strict privacy settings, so diagnostic data, error reports, Find my
+  device and Office's online features stay the way IT set them. It leaves the Windows AI service
   alone, as IT may roll out AI features that need it, and Edge's sidebar and
   Copilot Chat, which employers may pay for (Personal: yes still turns those
   off). A policy that already has another value is left alone, as IT may have
@@ -171,6 +172,12 @@ scheduled tasks, the firewall, antivirus settings and activation.
 - **Tweaks: yes** (default) applies `data\tweaks-general.psd1`.
 - **Privacy: yes** (default) applies `data\privacy-general.psd1`.
 - **Strict privacy: yes** also applies `data\privacy-strict.psd1`.
+- **Account lockout: yes** (default) sets the account lockout threshold to 0,
+  so Windows never locks an account after wrong passwords. Without it, a
+  forgotten password somewhere can lock you out for 10 minutes; with it,
+  nothing slows down password guessing at the sign-in screen. Not asked on a
+  work PC: the employer's policy owns it. See "If Windows says the account is
+  locked out".
 - **Update apps: yes** updates the apps from `data\apps-install.psd1` that are
   on this PC, one by one with winget, also ones that were installed by hand. Apps
   that are not in the menu are left alone, and so are Store apps (the Store
@@ -277,6 +284,36 @@ does and where it comes from.
   offers to), Start pins after signing out and in, policies and the new name
   after a restart.
 
+## If Windows says the account is locked out
+
+The message is "The referenced account is currently locked out and may not be
+logged on to". Windows locks an account after too many wrong passwords, and a
+saved or old password somewhere (a phone, a mapped drive, a service) can use up
+the attempts without you typing anything. `net accounts` shows the numbers:
+"Lockout threshold" is the attempts, "Lockout duration" the minutes. A recent
+Windows 11 install can have it on already: one PC showed 10 attempts and 10
+minutes.
+
+- **Wait.** A lock ends by itself after the lockout duration, so wait that
+  long (`net accounts` shows it) and do not try again until then. Source:
+  Microsoft's page for the "Account lockout threshold" setting.
+- **Unlock it from another administrator account.** Sign in there and run
+  `net user NAME /active:yes` in an admin Command Prompt, or open Computer
+  Management > Local Users and Groups > Users, double-click the account and
+  clear "Account is locked out". Both are unchecked: Microsoft documents
+  `/active` for enabling a disabled account, and has no page for the
+  checkbox. Unchecked too: Local Users and Groups is missing in Windows Home.
+- **No other administrator.** Wait. Microsoft documents no way to unlock an
+  account from the recovery environment, so this README lists none. Steps on
+  the web that replace system files from there are not listed.
+- **Stop it coming back.** Setup's lockout question sets the threshold to 0,
+  which Microsoft documents as: the account is never locked. `-Restore` puts
+  the old number back. By hand, in an admin prompt:
+  `net accounts /lockoutthreshold:0`. Unchecked: Microsoft has no page for
+  `net accounts`. The setting itself is "Account lockout threshold" under
+  Account Policies > Account Lockout Policy in Local Security Policy, which
+  Windows Home does not have (also unchecked).
+
 ## Dry run
 
 ```
@@ -293,8 +330,9 @@ Setup.cmd -Restore
 ```
 
 Puts the settings Setup changed back to how they were before the first run:
-the tweaks, personal and privacy settings, the Windows AI service and the
-desktop background, and it removes the Start pins policy. Before Setup changes
+the tweaks, personal and privacy settings, the Windows AI service, the
+account lockout threshold and the desktop background, and it removes the Start
+pins policy. Before Setup changes
 a setting, it writes the old value in that run's log. `-Restore` reads those
 back, newest run first, and asks once before changing anything. Policies and
 settings for the whole PC are only put back while they are in Setup's data
