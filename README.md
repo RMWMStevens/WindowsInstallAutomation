@@ -33,7 +33,6 @@ update for example.
    | Apply the general tweaks (`data\tweaks-general.psd1`)?                                       | yes                     |
    | Apply the privacy settings (`data\privacy-general.psd1`)?                                    | yes                     |
    | Apply the strict privacy settings too (`data\privacy-strict.psd1`)? Not on a work PC.        | no                      |
-   | Turn off the account lockout? Not on a work PC.                                              | yes                     |
    | Update the apps from the menu that are already on this PC?                                   | no                      |
    | Remove the Xbox apps too? Say no on a gaming PC.                                             | no                      |
    | Apply my personal preferences (`data\tweaks-personal.psd1`)? Say no on someone else's PC.    | no                      |
@@ -172,12 +171,6 @@ scheduled tasks, the firewall, antivirus settings and activation.
 - **Tweaks: yes** (default) applies `data\tweaks-general.psd1`.
 - **Privacy: yes** (default) applies `data\privacy-general.psd1`.
 - **Strict privacy: yes** also applies `data\privacy-strict.psd1`.
-- **Account lockout: yes** (default) sets the account lockout threshold to 0,
-  so Windows never locks an account after wrong passwords. Without it, a
-  forgotten password somewhere can lock you out for 10 minutes; with it,
-  nothing slows down password guessing at the sign-in screen. Not asked on a
-  work PC: the employer's policy owns it. See "If Windows says the account is
-  locked out".
 - **Update apps: yes** updates the apps from `data\apps-install.psd1` that are
   on this PC, one by one with winget, also ones that were installed by hand. Apps
   that are not in the menu are left alone, and so are Store apps (the Store
@@ -187,7 +180,8 @@ scheduled tasks, the firewall, antivirus settings and activation.
   OpenJS.NodeJS.LTS` lets it move on.
 - **Xbox: yes** also removes the eight Xbox parts at the bottom of
   `data\apps-remove.psd1`. Games that sign in with Xbox need them.
-- **Personal: yes** applies `data\tweaks-personal.psd1`.
+- **Personal: yes** applies `data\tweaks-personal.psd1` and turns off the
+  account lockout (see below).
 - **Start pins: yes** replaces the pins in Start with the apps in
   `data\start-pins.json`, my own selection, at the next sign-in. After that
   Start is yours to change.
@@ -233,6 +227,11 @@ does and where it comes from.
 
 **Personal** (`data\tweaks-personal.psd1`), my own taste:
 
+- **No account lockout**: sets the account lockout threshold to 0, so Windows
+  never locks an account after wrong passwords. Without it, a lockout can
+  come for no clear reason and keeps you out for 10 minutes; with it, nothing
+  slows down password guessing at the sign-in screen. Not on a work PC: the
+  employer's policy owns it. See "If Windows says the account is locked out".
 - **Taskbar**: hides itself until you point at it, icons on the left, no task
   view button and no search box (typing in Start still searches); the clock
   also shows in the notification center. Start shows no recently added apps.
@@ -306,7 +305,7 @@ minutes.
 - **No other administrator.** Wait. Microsoft documents no way to unlock an
   account from the recovery environment, so this README lists none. Steps on
   the web that replace system files from there are not listed.
-- **Stop it coming back.** Setup's lockout question sets the threshold to 0,
+- **Stop it coming back.** Setup's personal preferences set the threshold to 0,
   which Microsoft documents as: the account is never locked. `-Restore` puts
   the old number back. By hand, in an admin prompt:
   `net accounts /lockoutthreshold:0`. Unchecked: Microsoft has no page for

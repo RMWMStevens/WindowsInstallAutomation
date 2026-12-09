@@ -9,8 +9,8 @@
       2. Install apps      the ones you picked; then, if you say so, update the menu's apps on this PC
       3. Tweaks            data\tweaks-general.psd1
       4. Privacy           data\privacy-general.psd1, and data\privacy-strict.psd1 if you want it
-      5. Personal          data\tweaks-personal.psd1, and my Start pins if you want them
-      6. Extras            new PC name, black background, no account lockout
+      5. Personal          data\tweaks-personal.psd1, no account lockout, and my Start pins if you want them
+      6. Extras            new PC name, black background
       7. Clean-up          DISM /StartComponentCleanup
     Every step checks first, so running it again only changes what has drifted.
 
@@ -149,14 +149,13 @@ $keep = @(if ($same -and $null -ne $last.Keep) { $last.Keep } elseif ($listed) {
 $doTweaks    = Read-Answer $reuse Tweaks 'Apply the general tweaks (data\tweaks-general.psd1)?' -Default $true
 $doPrivacy   = Read-Answer $reuse Privacy 'Apply the privacy settings (data\privacy-general.psd1)?' -Default $true
 $doStrict    = $doPrivacy -and -not $workPC -and (Read-Answer $reuse PrivacyStrict 'Apply the strict privacy settings too (data\privacy-strict.psd1)?')
-$noLockout   = -not $workPC -and (Read-Answer $reuse NoLockout 'Turn off the account lockout? Windows can lock an account for no clear reason; without it nothing slows down password guessing at the sign-in screen.' -Default $true)
 $updateApps  = Read-Answer $reuse UpdateApps 'Update the apps from the menu that are already on this PC (winget)?'
 $removeXbox  = Read-Answer $reuse RemoveXbox 'Remove the Xbox apps too (keep them on a gaming PC)?'
 $doPersonal  = Read-Answer $reuse Personal 'Apply my personal preferences (data\tweaks-personal.psd1)?'
 $doPins      = $doPersonal -and (Read-Answer $reuse StartPins 'Replace the Start pins with mine (data\start-pins.json)?')
 $blackScreen = if ($same) { $false } else { Read-YesNo 'Plain black background on the desktop and the lock / sign-in screen?' }
 $doCleanup   = Read-Answer $reuse Cleanup 'At the end, clear out old Windows update files (DISM component clean-up, 10+ minutes)?'
-Write-LogData 'Answers' @{ WorkPC = $workPC; Tweaks = $doTweaks; Privacy = $doPrivacy; PrivacyStrict = $doStrict; NoLockout = $noLockout; UpdateApps = $updateApps
+Write-LogData 'Answers' @{ WorkPC = $workPC; Tweaks = $doTweaks; Privacy = $doPrivacy; PrivacyStrict = $doStrict; UpdateApps = $updateApps
     RemoveXbox = $removeXbox; Personal = $doPersonal; StartPins = $doPins; Cleanup = $doCleanup; Keep = [string[]]@($keep | Where-Object { $_ })
     NewName = "$newName"; BlackBackground = $blackScreen; Same = $same; DryRun = [bool]$WhatIfPreference }
 
@@ -243,6 +242,11 @@ try {
             $null = Set-RegValue -Key 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' -Value 'ConfigureStartPins' `
                 -Data $pins -Type String -Label 'Start pins (show after signing out and in)' -Step 'personal'
         }
+        # Not a registry value, so it is not in the file. Not on a work PC: the employer's policy owns it.
+        if ($set.Step -eq 'personal') {
+            if ($workPC) { Write-Log 'No account lockout: skipped, this is a work PC' -Level Skip }
+            else { Set-LockoutThreshold -Name 'No account lockout' -Step 'personal' }
+        }
         if ($set.Step -eq 'privacy') {
             if ($workPC) { Write-Log 'Strict privacy settings: skipped, this is a work PC' -Level Skip }
             elseif (-not $doStrict) { Write-Log 'Strict privacy settings: skipped, you said no' -Level Skip }
@@ -255,8 +259,7 @@ try {
     Write-Log 'Extras' -Level Step
     if ($newName) { Rename-ThisPC -NewName $newName }
     if ($blackScreen) { Set-BlackBackground }
-    if ($noLockout) { Set-LockoutThreshold -Name 'No account lockout' -Step account }
-    if (-not ($newName -or $blackScreen -or $noLockout)) { Write-Log 'None' -Level Skip }
+    if (-not ($newName -or $blackScreen)) { Write-Log 'None' -Level Skip }
 
 
     # === 7. Clean-up =========================================================

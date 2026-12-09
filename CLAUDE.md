@@ -69,7 +69,8 @@ My Windows 11 setup script. PowerShell 5.1, console only, no GUI. Started with
 - Managed PC: domain joined, Entra joined (CloudDomainJoin\JoinInfo) or an
   Enrollments entry with both ProviderID and UPN. Windows keeps 30-odd
   entries of its own under Enrollments, without a UPN.
-- Account lockout (Microsoft documents threshold 0 as "never lock"): set with
+- Account lockout (Microsoft documents threshold 0 as "never lock"), part of the
+  personal preferences and not on a work PC: set with
   `net accounts /lockoutthreshold:0`, which Learn has no page for. Setup reads
   the threshold by line position, because Windows translates the labels, and
   stores the old one in the log under its own undo key. Windows 11 22H2 and
