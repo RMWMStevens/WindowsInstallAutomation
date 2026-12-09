@@ -94,7 +94,7 @@
            Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Power\PowerSettings\f15576e8-98b7-4186-b944-eafa664402d9'
            Value = 'DCSettingIndex'; Data = 0 }
         @{ Name = 'Windows Update: no restart while signed in'
-           Why  = '(policy) NoAutoRebootWithLoggedOnUsers: updates still install, but Windows does not restart a PC with a signed-in user, so overnight work (Claude) is not cut off. The restart waits until you do it.'
+           Why  = '(unchecked) NoAutoRebootWithLoggedOnUsers: meant to stop update restarts while someone is signed in, so overnight work (Claude) is not cut off. Microsoft describes it only in prose (waas-restart, with AuOptions 4) and says legacy restart policies do not apply to Windows 11. Check by hand that a pending restart waits.'
            Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
            Value = 'NoAutoRebootWithLoggedOnUsers'; Data = 1 }
     )
