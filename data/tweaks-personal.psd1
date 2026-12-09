@@ -93,5 +93,9 @@
            Why  = '(policy) ADMX_Power DCConnectivityInStandby_2 off: a sleeping laptop on battery drops Wi-Fi. Mail and messages wait until it wakes; plugged in, nothing changes. Laptops with Modern Standby only.'
            Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Power\PowerSettings\f15576e8-98b7-4186-b944-eafa664402d9'
            Value = 'DCSettingIndex'; Data = 0 }
+        @{ Name = 'Windows Update: no restart while signed in'
+           Why  = '(policy) NoAutoRebootWithLoggedOnUsers: updates still install, but Windows does not restart a PC with a signed-in user, so overnight work (Claude) is not cut off. The restart waits until you do it.'
+           Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+           Value = 'NoAutoRebootWithLoggedOnUsers'; Data = 1 }
     )
 }
