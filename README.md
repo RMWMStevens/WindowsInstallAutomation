@@ -237,6 +237,9 @@ does and where it comes from.
 - **Edge**: no sidebar or Copilot, also on a work PC.
 - **Misc**: clipboard history (Win+V); a sleeping laptop on battery drops
   Wi-Fi, so mail and messages arrive once it wakes.
+  Windows Update should not restart the PC while you are signed in
+  (`NoAutoRebootWithLoggedOnUsers`, `(unchecked)`: Microsoft does not say
+  whether Windows 11 honours it).
 
 **Privacy** (`data\privacy-general.psd1`), for any PC:
 
