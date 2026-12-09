@@ -162,7 +162,7 @@ function Get-LastAnswers {
 function Format-Answers {
     param([Parameter(Mandatory)]$Answers)
     $labels = [ordered]@{ WorkPC = 'work PC'; Tweaks = 'tweaks'; Privacy = 'privacy'; PrivacyStrict = 'strict privacy'
-        UpdateApps = 'update apps'; RemoveXbox = 'remove Xbox'; Personal = 'personal'; StartPins = 'Start pins'; Cleanup = 'clean-up' }
+        NoLockout = 'no account lockout'; UpdateApps = 'update apps'; RemoveXbox = 'remove Xbox'; Personal = 'personal'; StartPins = 'Start pins'; Cleanup = 'clean-up' }
     $parts = @(foreach ($key in $labels.Keys) {
             if ($null -ne $Answers.$key) { "$($labels[$key]) $(if ($Answers.$key) { 'yes' } else { 'no' })" }
         })
@@ -703,6 +703,32 @@ function Rename-ThisPC {
     catch { Add-Result extras $name Failed $_.Exception.Message }
 }
 
+# The account lockout threshold from `net accounts`. 0 prints as a word
+# ("Never"), so anything that is not a number is 0. The lines come in a fixed
+# order, so the labels (which Windows translates) are not read.
+function Get-LockoutThreshold {
+    $lines = @(& net accounts 2>$null | Where-Object { $_ -match ':\s+\S' })
+    if ($lines.Count -lt 8) { throw "cannot read the lockout threshold from 'net accounts'" }
+    if ($lines[5] -match ':\s+(\d+)\s*$') { [int]$Matches[1] } else { 0 }
+}
+
+# Sets the account lockout threshold (0: never lock out). The old value goes in
+# the log, in the shape Restore-Settings reads.
+$script:LockoutUndoKey = 'net accounts lockout threshold'
+function Set-LockoutThreshold {
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Step, [int]$To = 0)
+    try {
+        $now = Get-LockoutThreshold
+        if ($now -eq $To) { return Add-Result $Step $Name AlreadySet "already $To" }
+        if ($WhatIfPreference) { return Add-Result $Step $Name WhatIf "would set the threshold to $To (now $now)" }
+        Write-LogData 'Undo' ([ordered]@{ Label = $Name; Key = $script:LockoutUndoKey; Value = ''; Existed = $true; Data = $now })
+        $out = & net accounts /lockoutthreshold:$To 2>&1 | Out-String
+        if ($LASTEXITCODE -ne 0) { throw $out.Trim() }
+        Add-Result $Step $Name Changed "set the threshold to $To (was $now)" "was $now"
+    }
+    catch { Add-Result $Step $Name Failed $_.Exception.Message }
+}
+
 # Windows functions PowerShell has no command for, compiled on first use.
 function Add-NativeType {
     if ('WIA.Native' -as [type]) { return }
@@ -907,6 +933,10 @@ function Restore-Settings {
             $u = $run.Undo[$i]
             if ($u.Key -eq $script:StuckRects) {
                 Set-TaskbarAutoHide -Name $u.Label -Step restore -On ($u.Existed -and @($u.Data).Count -gt 8 -and [bool](@($u.Data)[8] -band 1))
+                continue
+            }
+            if ($u.Key -eq $script:LockoutUndoKey) {
+                Set-LockoutThreshold -Name $u.Label -Step restore -To ([int]$u.Data)
                 continue
             }
             if ("$($u.Key)" -match '^HKLM:|\\Policies\\' -and "$($u.Key)|$($u.Value)" -notin $Allowed) {
