@@ -69,6 +69,13 @@ My Windows 11 setup script. PowerShell 5.1, console only, no GUI. Started with
 - Managed PC: domain joined, Entra joined (CloudDomainJoin\JoinInfo) or an
   Enrollments entry with both ProviderID and UPN. Windows keeps 30-odd
   entries of its own under Enrollments, without a UPN.
+- Account lockout (Microsoft documents threshold 0 as "never lock"): set with
+  `net accounts /lockoutthreshold:0`, which Learn has no page for. Setup reads
+  the threshold by line position, because Windows translates the labels, and
+  stores the old one in the log under its own undo key. Windows 11 22H2 and
+  later turn the lockout on by default (10 attempts, 10 minutes on build 26300,
+  measured 9 Dec 2026); the Microsoft KB behind that (KB5020282) could not be
+  opened, so the default is unchecked.
 - `winget list --upgrade-available` exits 0 also when nothing matches, so
   Update-Apps looks for the ID in its output instead.
 - Taskbar auto-hide is set with SHAppBarMessage (ABM_SETSTATE), as Settings
