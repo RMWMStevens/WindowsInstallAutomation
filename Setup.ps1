@@ -9,7 +9,7 @@
       2. Install apps      the ones you picked; then, if you say so, update the menu's apps on this PC
       3. Tweaks            data\tweaks-general.psd1
       4. Privacy           data\privacy-general.psd1, and data\privacy-strict.psd1 if you want it
-      5. Personal          data\tweaks-personal.psd1, and my Start pins if you want them
+      5. Personal          data\tweaks-personal.psd1, no account lockout, and my Start pins if you want them
       6. Extras            new PC name, black background
       7. Clean-up          DISM /StartComponentCleanup
     Every step checks first, so running it again only changes what has drifted.
@@ -151,7 +151,7 @@ $doPrivacy   = Read-Answer $reuse Privacy 'Apply the privacy settings (data\priv
 $doStrict    = $doPrivacy -and -not $workPC -and (Read-Answer $reuse PrivacyStrict 'Apply the strict privacy settings too (data\privacy-strict.psd1)?')
 $updateApps  = Read-Answer $reuse UpdateApps 'Update the apps from the menu that are already on this PC (winget)?'
 $removeXbox  = Read-Answer $reuse RemoveXbox 'Remove the Xbox apps too (keep them on a gaming PC)?'
-$doPersonal  = Read-Answer $reuse Personal 'Apply my personal preferences (data\tweaks-personal.psd1)?'
+$doPersonal  = Read-Answer $reuse Personal 'Apply my personal preferences (data\tweaks-personal.psd1, and no account lockout)?'
 $doPins      = $doPersonal -and (Read-Answer $reuse StartPins 'Replace the Start pins with mine (data\start-pins.json)?')
 $blackScreen = if ($same) { $false } else { Read-YesNo 'Plain black background on the desktop and the lock / sign-in screen?' }
 $doCleanup   = Read-Answer $reuse Cleanup 'At the end, clear out old Windows update files (DISM component clean-up, 10+ minutes)?'
@@ -241,6 +241,11 @@ try {
             $pins = (Get-Content "$data\start-pins.json" -Raw) -replace '\r?\n\s*', ''
             $null = Set-RegValue -Key 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' -Value 'ConfigureStartPins' `
                 -Data $pins -Type String -Label 'Start pins (show after signing out and in)' -Step 'personal'
+        }
+        # Not a registry value, so it is not in the file. Not on a work PC: the employer's policy owns it.
+        if ($set.Step -eq 'personal') {
+            if ($workPC) { Write-Log 'No account lockout: skipped, this is a work PC' -Level Skip }
+            else { Set-LockoutThreshold -Name 'No account lockout' -Step 'personal' }
         }
         if ($set.Step -eq 'privacy') {
             if ($workPC) { Write-Log 'Strict privacy settings: skipped, this is a work PC' -Level Skip }

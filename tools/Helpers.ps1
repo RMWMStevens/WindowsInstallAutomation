@@ -585,7 +585,7 @@ function Install-FromUrl {
 }
 
 
-# === 3 to 5. Registry settings ===============================================
+# === 3 to 5. Settings ========================================================
 
 # Writes down a value as it is before Setup changes it, for -Restore. Created
 # is the first key on the way down that does not exist yet.
@@ -690,6 +690,36 @@ function Set-TaskbarAutoHide {
 }
 
 
+# The account lockout threshold from `net accounts`. 0 prints as a word
+# ("Never"), so anything that is not a number is 0. The lines come in a fixed
+# order, so the labels (which Windows translates) are not read.
+function Get-LockoutThreshold {
+    $lines = @(& net accounts 2>$null | Where-Object { $_ -match ':\s+\S' })
+    if ($lines.Count -lt 8) { throw "cannot read the lockout threshold from 'net accounts'" }
+    if ($lines[5] -match ':\s+(\d+)\s*$') { [int]$Matches[1] } else { 0 }
+}
+
+# Sets the account lockout threshold (0: never lock out). The old value goes in
+# the log, in the shape Restore-Settings reads. -Undo changes it only while it
+# is still 0, so a log someone edited cannot change a threshold Setup did not
+# set.
+$script:LockoutUndoKey = 'net accounts lockout threshold'
+function Set-LockoutThreshold {
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Step, [int]$To = 0, [switch]$Undo)
+    try {
+        $now = Get-LockoutThreshold
+        if ($now -eq $To) { return Add-Result $Step $Name AlreadySet "already $To" }
+        if ($Undo -and $now -ne 0) { return Add-Result $Step $Name Skipped "left alone, the threshold is $now now, not the 0 Setup set" -Warn }
+        if ($WhatIfPreference) { return Add-Result $Step $Name WhatIf "would set the threshold to $To (now $now)" }
+        Write-LogData 'Undo' ([ordered]@{ Label = $Name; Key = $script:LockoutUndoKey; Value = ''; Existed = $true; Data = $now })
+        $out = & net accounts /lockoutthreshold:$To 2>&1 | Out-String
+        if ($LASTEXITCODE -ne 0) { throw $out.Trim() }
+        Add-Result $Step $Name Changed "set the threshold to $To (was $now)" "was $now"
+    }
+    catch { Add-Result $Step $Name Failed $_.Exception.Message }
+}
+
+
 # === 6. Extras ===============================================================
 
 function Rename-ThisPC {
@@ -742,7 +772,8 @@ function Set-DesktopPicture {
 }
 
 # A policy Setup sets outside the data files. -Restore puts back policies and
-# values for the whole PC only when they are here or in the data files.
+# values for the whole PC only when they are here or in the data files (the
+# lockout threshold has its own check in Set-LockoutThreshold).
 $script:OwnValues = @('HKCU:\Software\Policies\Microsoft\Windows\Explorer|ConfigureStartPins')
 
 # Black on the desktop and the lock screen, so also on the sign-in screen.
@@ -879,7 +910,7 @@ function Restore-RegValue {
 # Puts back every value earlier runs changed: newest run first, last change
 # first. Policies and values for the whole PC only when they are in $Allowed
 # (the data files and Setup's own), so a log someone edited cannot change them
-# through this admin run. Other values of this account the account can change
+# through this admin run. The lockout threshold only while it is still 0. Other values of this account the account can change
 # itself. A run that put everything back gets a "Restored" line, so it is not
 # used twice. Returns $true when something changed.
 function Restore-Settings {
@@ -907,6 +938,10 @@ function Restore-Settings {
             $u = $run.Undo[$i]
             if ($u.Key -eq $script:StuckRects) {
                 Set-TaskbarAutoHide -Name $u.Label -Step restore -On ($u.Existed -and @($u.Data).Count -gt 8 -and [bool](@($u.Data)[8] -band 1))
+                continue
+            }
+            if ($u.Key -eq $script:LockoutUndoKey) {
+                Set-LockoutThreshold -Name $u.Label -Step restore -To ([int]$u.Data) -Undo
                 continue
             }
             if ("$($u.Key)" -match '^HKLM:|\\Policies\\' -and "$($u.Key)|$($u.Value)" -notin $Allowed) {

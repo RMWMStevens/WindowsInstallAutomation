@@ -159,12 +159,12 @@ scheduled tasks, the firewall, antivirus settings and activation.
 - **Work PC: yes** leaves Office to IT: Setup does not install or remove it,
   and keeps every Outlook (classic and new), Teams and its Outlook add-in,
   OneDrive, Quick Assist, the Microsoft 365 app and its companions, To Do,
-  Power Automate and Sticky Notes. It skips the rename and the strict privacy
-  settings, so diagnostic data, error reports, Find my device and Office's
-  online features stay the way IT set them. It leaves the Windows AI service
-  alone, as IT may roll out AI features that need it, and Edge's sidebar and
-  Copilot Chat, which employers may pay for (Personal: yes still turns those
-  off). A policy that already has another value is left alone, as IT may have
+  Power Automate and Sticky Notes. It skips the rename, the account lockout
+  and the strict privacy settings, so diagnostic data, error reports, Find my
+  device and Office's online features stay the way IT set them. It leaves the
+  Windows AI service alone, as IT may roll out AI features that need it, and
+  Edge's sidebar and Copilot Chat, which employers may pay for (Personal: yes
+  still turns those off). A policy that already has another value is left alone, as IT may have
   set it, but Setup cannot see every setting IT makes through Intune. So on
   someone else's work laptop, ask their IT first. The Copilot app, Recall and
   the personal Teams app are still removed.
@@ -180,7 +180,8 @@ scheduled tasks, the firewall, antivirus settings and activation.
   OpenJS.NodeJS.LTS` lets it move on.
 - **Xbox: yes** also removes the eight Xbox parts at the bottom of
   `data\apps-remove.psd1`. Games that sign in with Xbox need them.
-- **Personal: yes** applies `data\tweaks-personal.psd1`.
+- **Personal: yes** applies `data\tweaks-personal.psd1` and turns off the
+  account lockout (see below).
 - **Start pins: yes** replaces the pins in Start with the apps in
   `data\start-pins.json`, my own selection, at the next sign-in. After that
   Start is yours to change.
@@ -224,7 +225,7 @@ does and where it comes from.
   alone); long file paths work in apps that support them; no update restarts
   between 07:00 and 01:00.
 
-**Personal** (`data\tweaks-personal.psd1`), my own taste:
+**Personal** (`data\tweaks-personal.psd1` and the account lockout), my own taste:
 
 - **Taskbar**: hides itself until you point at it, icons on the left, no task
   view button and no search box (typing in Start still searches); the clock
@@ -237,6 +238,12 @@ does and where it comes from.
 - **Edge**: no sidebar or Copilot, also on a work PC.
 - **Misc**: clipboard history (Win+V); a sleeping laptop on battery drops
   Wi-Fi, so mail and messages arrive once it wakes.
+- **No account lockout**, outside the file: sets the account lockout threshold
+  to 0, so Windows never locks an account after wrong passwords. Without it, a
+  lockout can come for no clear reason and keeps you out for 10 minutes; with
+  it, nothing slows down password guessing at the sign-in screen. Not on a
+  work PC: the employer's policy owns it. See "If Windows says the account is
+  locked out".
 
 **Privacy** (`data\privacy-general.psd1`), for any PC:
 
@@ -277,6 +284,36 @@ does and where it comes from.
   offers to), Start pins after signing out and in, policies and the new name
   after a restart.
 
+## If Windows says the account is locked out
+
+The message is "The referenced account is currently locked out and may not be
+logged on to". Windows locks an account after too many wrong passwords, and a
+saved or old password somewhere (a phone, a mapped drive, a service) can use up
+the attempts without you typing anything. `net accounts` shows the numbers:
+"Lockout threshold" is the attempts, "Lockout duration" the minutes. A recent
+Windows 11 install can have it on already: one PC showed 10 attempts and 10
+minutes.
+
+- **Wait.** A lock ends by itself after the lockout duration, so wait that
+  long (`net accounts` shows it) and do not try again until then. Source:
+  Microsoft's page for the "Account lockout threshold" setting.
+- **Unlock it from another administrator account.** Sign in there and run
+  `net user NAME /active:yes` in an admin Command Prompt, or open Computer
+  Management > Local Users and Groups > Users, double-click the account and
+  clear "Account is locked out". Both are unchecked: Microsoft documents
+  `/active` for enabling a disabled account, and has no page for the
+  checkbox. Unchecked too: Local Users and Groups is missing in Windows Home.
+- **No other administrator.** Wait. Microsoft documents no way to unlock an
+  account from the recovery environment, so this README lists none. Steps on
+  the web that replace system files from there are not listed.
+- **Stop it coming back.** Setup's personal preferences set the threshold to 0,
+  which Microsoft documents as: the account is never locked. `-Restore` puts
+  the old number back. By hand, in an admin prompt:
+  `net accounts /lockoutthreshold:0`. Unchecked: Microsoft has no page for
+  `net accounts`. The setting itself is "Account lockout threshold" under
+  Account Policies > Account Lockout Policy in Local Security Policy, which
+  Windows Home does not have (also unchecked).
+
 ## Dry run
 
 ```
@@ -293,13 +330,14 @@ Setup.cmd -Restore
 ```
 
 Puts the settings Setup changed back to how they were before the first run:
-the tweaks, personal and privacy settings, the Windows AI service and the
-desktop background, and it removes the Start pins policy. Before Setup changes
-a setting, it writes the old value in that run's log. `-Restore` reads those
-back, newest run first, and asks once before changing anything. Policies and
-settings for the whole PC are only put back while they are in Setup's data
-files, so a log someone edited cannot change them; one that is not shows in
-yellow. Each run is put back once; if something failed, the next
+the tweaks, personal and privacy settings, the Windows AI service, the account
+lockout threshold and the desktop background, and it removes the Start pins
+policy. Before Setup changes a setting, it writes the old value in that run's
+log. `-Restore` reads those back, newest run first, and asks once before
+changing anything. Policies and settings for the whole PC are only put back
+while they are in Setup's data files, so a log someone edited cannot change
+them; one that is not shows in yellow. The account lockout threshold is only
+put back while it is still 0, as Setup left it. Each run is put back once; if something failed, the next
 `-Restore` tries that run again. Restart afterwards: policies and services only
 change back after a restart. `Setup.cmd -Restore -WhatIf` shows what it would
 put back.
