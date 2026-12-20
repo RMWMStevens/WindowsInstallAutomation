@@ -284,10 +284,10 @@ does and where it comes from.
 - **When it shows**: taskbar and Explorer changes once Explorer restarts (Setup
   offers to), Start pins after signing out and in, policies and the new name
   after a restart.
-- **Windows 11-only settings** carry `MinBuild = 22000` in the data files. On
-  Windows 10 they are skipped with a log line, so no value is written that
-  Windows 10 ignores and a later upgrade could pick up. Start pins are skipped
-  the same way.
+- **Settings known to need Windows 11** carry `MinBuild = 22000` in the data
+  files. On Windows 10 they are skipped with a log line. Start pins are
+  skipped the same way. A value without `MinBuild` is written on Windows 10
+  too, on the assumption that Windows 10 reads it.
 
 ## If Windows says the account is locked out
 
