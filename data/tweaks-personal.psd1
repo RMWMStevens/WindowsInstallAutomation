@@ -23,7 +23,7 @@
            Value = 'ShowClockInNotificationCenter'; Data = 1; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Start: no recently added apps'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Start'
-           Value = 'ShowRecentList'; Data = 0; Explorer = $true; MinBuild = 22000 }
+           Value = 'ShowRecentList'; Data = 0; Explorer = $true }
         @{ Name = 'Alt+Tab shows windows only'
            Why  = 'No browser tabs in Alt+Tab.'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'

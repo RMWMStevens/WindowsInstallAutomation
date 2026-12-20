@@ -61,7 +61,7 @@
         @{ Name = 'Start: no account notifications'
            Why  = '(unchecked) No "back up your PC" or "finish your account" nags in Start.'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-           Value = 'Start_AccountNotifications'; Data = 0; Explorer = $true }
+           Value = 'Start_AccountNotifications'; Data = 0; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'No tips and suggestions'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
            Value = 'SubscribedContent-338389Enabled'; Data = 0 }
@@ -86,7 +86,7 @@
         @{ Name = 'No notifications in Settings'
            Why  = '(unchecked)'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\SystemSettings\AccountNotifications'
-           Value = 'EnableAccountNotifications'; Data = 0 }
+           Value = 'EnableAccountNotifications'; Data = 0; MinBuild = 22000 }
         @{ Name = 'No phone suggestions'
            Why  = '(unchecked) Mobile devices: "Show me suggestions for using my mobile device with Windows" off.'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Mobility'

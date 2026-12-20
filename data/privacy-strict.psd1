@@ -34,7 +34,7 @@
         # --- Office online (Microsoft 365 privacy controls, they do nothing until Office is installed) ---
         @{ Name = 'Explorer: no files from Office.com'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'
-           Value = 'ShowCloudFilesInQuickAccess'; Data = 0; Explorer = $true }
+           Value = 'ShowCloudFilesInQuickAccess'; Data = 0; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Office: no connected experiences'
            Why  = '(policy) No Designer, Editor, online pictures, translation or dictation. Licensing and mail keep working.'
            Key  = 'HKCU:\Software\Policies\Microsoft\office\16.0\common\privacy'

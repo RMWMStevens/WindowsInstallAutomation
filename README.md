@@ -2,7 +2,7 @@
 
 Sets up a fresh Windows 11 or Windows 10 (22H2) install the way I want it:
 installs the apps I pick, removes the pre-installed bloat and applies my
-settings. On Windows 10, the settings that need Windows 11 are skipped.
+settings. On Windows 10, settings marked `MinBuild` are skipped.
 
 Run it as often as you like. Every step checks first and only changes what is
 different, so a second run just removes whatever has come back, after a Windows
@@ -284,10 +284,11 @@ does and where it comes from.
 - **When it shows**: taskbar and Explorer changes once Explorer restarts (Setup
   offers to), Start pins after signing out and in, policies and the new name
   after a restart.
-- **Settings known to need Windows 11** carry `MinBuild = 22000` in the data
-  files. On Windows 10 they are skipped with a log line. Start pins are
-  skipped the same way. A value without `MinBuild` is written on Windows 10
-  too, on the assumption that Windows 10 reads it.
+- **Settings marked `MinBuild = 22000`** in the data files are skipped on
+  Windows 10, with a log line: the ones that need Windows 11, and some that
+  showed no trace on a Windows 10 laptop. Start pins are skipped the same way.
+  A value without `MinBuild` is written on Windows 10 too, on the assumption
+  that Windows 10 reads it.
 
 ## If Windows says the account is locked out
 
@@ -422,9 +423,7 @@ sign-in.
   Home ignores some of them. They are still written and may count as changed
   in the summary. The `Why` line says which need Education or Enterprise.
 - **Windows 10 22H2 runs in a limited manner**: the settings marked `MinBuild`
-  (the left-aligned taskbar and notification-center clock, the Start values,
-  lock-screen widgets, the startup-delay and search-without-WebView2 tweaks,
-  the Windows AI policies (Recall, Click to Do, the Settings AI agent)) are skipped. Start pins are not a
+  in `data\*.psd1` are skipped, with a log line. Start pins are not a
   `MinBuild` entry: the question is still asked and the answer recorded, but
   the pins are applied on build 22000+ (Windows 11) only. Windows 10 is out of
   regular support since October 2025; security updates come through ESU
