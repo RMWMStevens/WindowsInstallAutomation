@@ -11,6 +11,8 @@
     #   IfData     only change it from this value (Windows' default), so a
     #              setting someone chose stays
     #   NotOnWork  $true: left alone on a work PC
+    #   MinBuild   only on this Windows build or later (22000 = Windows 11);
+    #              skipped with a log line on older builds
     #   TaskbarAutoHide  $true: "Automatically hide the taskbar", set the way
     #              Settings does it; no Key, Value or Data
     #   Why        what it does and where it comes from, where the name is not
@@ -55,7 +57,7 @@
         # --- no tips, ads or nags ---
         @{ Name = 'Start: no tips, shortcuts or new-app recommendations'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-           Value = 'Start_IrisRecommendations'; Data = 0; Explorer = $true }
+           Value = 'Start_IrisRecommendations'; Data = 0; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Start: no account notifications'
            Why  = '(unchecked) No "back up your PC" or "finish your account" nags in Start.'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
@@ -106,7 +108,7 @@
            Value = 'SubscribedContent-338387Enabled'; Data = 0 }
         @{ Name = 'No lock screen widgets'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lock Screen'
-           Value = 'LockScreenWidgetsEnabled'; Data = 0 }
+           Value = 'LockScreenWidgetsEnabled'; Data = 0; MinBuild = 22000 }
         @{ Name = 'Feedback requests: never'
            Why  = '(unchecked)'
            Key  = 'HKCU:\Software\Microsoft\Siuf\Rules'
@@ -196,15 +198,15 @@
         @{ Name = 'Startup apps: no delay'
            Why  = '(unchecked, not documented) Startup apps start straight away, not 10 seconds after sign-in. Read by explorer.exe on build 26300. -Restore or deleting both values brings the delay back.'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize'
-           Value = 'StartupDelayInMSec'; Data = 0 }
+           Value = 'StartupDelayInMSec'; Data = 0; MinBuild = 22000 }
         @{ Name = 'Startup apps: no waiting for the PC to go quiet'
            Why  = '(unchecked, not documented)'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize'
-           Value = 'WaitForIdleState'; Data = 0 }
+           Value = 'WaitForIdleState'; Data = 0; MinBuild = 22000 }
         @{ Name = 'Search without WebView2'
            Why  = '(not documented) Feature override 1694661260 off: search draws its results without Edge WebView2, using about 75 to 150 MB less RAM. Takes a restart; an update may undo it. If search misbehaves after an update, suspect this first.'
            Key  = 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1694661260'
-           Value = 'EnabledState'; Data = 1 }
+           Value = 'EnabledState'; Data = 1; MinBuild = 22000 }
 
         # --- system ---
         @{ Name = 'Storage Sense on'

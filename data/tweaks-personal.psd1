@@ -10,7 +10,7 @@
            TaskbarAutoHide = $true }
         @{ Name = 'Taskbar icons on the left'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-           Value = 'TaskbarAl'; Data = 0; Explorer = $true }
+           Value = 'TaskbarAl'; Data = 0; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Hide the task view button'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
            Value = 'ShowTaskViewButton'; Data = 0; Explorer = $true }
@@ -20,10 +20,10 @@
            Value = 'SearchboxTaskbarMode'; Data = 0; Explorer = $true }
         @{ Name = 'Clock in the notification center'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-           Value = 'ShowClockInNotificationCenter'; Data = 1; Explorer = $true }
+           Value = 'ShowClockInNotificationCenter'; Data = 1; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Start: no recently added apps'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Start'
-           Value = 'ShowRecentList'; Data = 0; Explorer = $true }
+           Value = 'ShowRecentList'; Data = 0; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Alt+Tab shows windows only'
            Why  = 'No browser tabs in Alt+Tab.'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
