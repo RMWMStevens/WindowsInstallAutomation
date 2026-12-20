@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Sets up Windows 11. Start it with Setup.cmd, or with the one-liner in README.md.
+    Sets up Windows 10 (22H2) and Windows 11. Start it with Setup.cmd, or with the one-liner in README.md.
 
 .DESCRIPTION
     You pick apps and answer a few questions, then it runs on its own:
@@ -47,9 +47,18 @@ if (-not (Test-IsAdmin) -and -not $WhatIfPreference) {
     Write-Host 'Setup needs admin rights. Start it with Setup.cmd, which asks for them.' -ForegroundColor Red
     exit 1
 }
-if ([Environment]::OSVersion.Version.Build -lt 22000 -and -not $Restore) {
-    Write-Host 'This is Windows 10. Setup only supports Windows 11.' -ForegroundColor Red
-    exit 1
+# 19045 = Windows 10 22H2, the oldest build Setup runs on. Settings marked
+# MinBuild in the data files are skipped on builds below their number.
+# Client Windows only: the build check alone would admit Windows Server.
+if (-not $Restore) {
+    if ((Get-CimInstance Win32_OperatingSystem).ProductType -ne 1) {
+        Write-Host 'Setup runs on client Windows, not Windows Server.' -ForegroundColor Red
+        exit 1
+    }
+    if ((Get-OSBuild) -lt 19045) {
+        Write-Host 'Setup needs Windows 10 22H2 (build 19045) or Windows 11.' -ForegroundColor Red
+        exit 1
+    }
 }
 
 # Someone typed another account's password at the admin prompt: settings and
@@ -238,9 +247,13 @@ try {
         # Start pins, through the "Configure Start Pins" policy. applyOnce in the
         # file: they replace the pins at the next sign-in, after that Start is yours.
         if ($set.Step -eq 'personal' -and $doPins) {
-            $pins = (Get-Content "$data\start-pins.json" -Raw) -replace '\r?\n\s*', ''
-            $null = Set-RegValue -Key 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' -Value 'ConfigureStartPins' `
-                -Data $pins -Type String -Label 'Start pins (show after signing out and in)' -Step 'personal'
+            # The Configure Start Pins policy exists on Windows 11 only.
+            if ((Get-OSBuild) -lt 22000) { Add-Result personal 'Start pins' Skipped 'left alone, Windows 11 only' }
+            else {
+                $pins = (Get-Content "$data\start-pins.json" -Raw) -replace '\r?\n\s*', ''
+                $null = Set-RegValue -Key 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' -Value 'ConfigureStartPins' `
+                    -Data $pins -Type String -Label 'Start pins (show after signing out and in)' -Step 'personal'
+            }
         }
         # Not a registry value, so it is not in the file. Not on a work PC: the employer's policy owns it.
         if ($set.Step -eq 'personal') {

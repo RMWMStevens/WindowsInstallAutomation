@@ -67,19 +67,22 @@
         @{ Name = 'Recall not allowed'
            Why  = '(policy) WindowsAI/AllowRecallEnablement. Removes Recall and its snapshots after a restart. Copilot+ PCs.'
            Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
-           Value = 'AllowRecallEnablement'; Data = 0 }
+           Value = 'AllowRecallEnablement'; Data = 0; MinBuild = 22000 }
         @{ Name = 'No Recall snapshots'
            Why  = '(policy) WindowsAI/DisableAIDataAnalysis.'
            Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
-           Value = 'DisableAIDataAnalysis'; Data = 1 }
+           Value = 'DisableAIDataAnalysis'; Data = 1; MinBuild = 22000 }
         @{ Name = 'No Click to Do'
            Why  = '(policy) WindowsAI/DisableClickToDo: nothing on screen gets analysed. Copilot+ PCs.'
            Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
-           Value = 'DisableClickToDo'; Data = 1 }
+           Value = 'DisableClickToDo'; Data = 1; MinBuild = 22000 }
         @{ Name = 'Settings: no AI agent'
            Why  = '(policy) WindowsAI/DisableSettingsAgent. Education and Enterprise only.'
            Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
-           Value = 'DisableSettingsAgent'; Data = 1 }
+           Value = 'DisableSettingsAgent'; Data = 1; MinBuild = 22000 }
+        # Paint AI policies: app-version dependent, not OS-build (Paint is a Store app that
+        # updates on its own), so they stay untagged on purpose. On the real Windows 10 laptop,
+        # check whether the Paint version there reads them; tag MinBuild if it does not.
         @{ Name = 'Paint: no Cocreator'
            Why  = '(policy) WindowsAI/DisableCocreator.'
            Key  = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint'

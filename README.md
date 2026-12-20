@@ -1,7 +1,8 @@
 # WindowsInstallAutomation
 
-Sets up a fresh Windows 11 install the way I want it: installs the apps I pick,
-removes the pre-installed bloat and applies my settings.
+Sets up a fresh Windows 11 or Windows 10 (22H2) install the way I want it:
+installs the apps I pick, removes the pre-installed bloat and applies my
+settings. On Windows 10, the settings that need Windows 11 are skipped.
 
 Run it as often as you like. Every step checks first and only changes what is
 different, so a second run just removes whatever has come back, after a Windows
@@ -9,8 +10,8 @@ update for example.
 
 ## Fresh install
 
-1. Install Windows 11. Windows 10 is not supported; for Home, see "Good to
-   know".
+1. Install Windows 11, or Windows 10 22H2 (older Windows 10 builds are too
+   old). For Home, see "Good to know".
 2. Settings > Windows Update: install everything, restart, and repeat until
    nothing is left. Then Microsoft Store > Downloads > Get updates, so winget
    (App Installer) is up to date too.
@@ -36,7 +37,7 @@ update for example.
    | Update the apps from the menu that are already on this PC?                                   | no                      |
    | Remove the Xbox apps too? Say no on a gaming PC.                                             | no                      |
    | Apply my personal preferences (`data\tweaks-personal.psd1`)? Say no on someone else's PC.    | no                      |
-   | Replace the Start pins with mine? Only asked after a yes to the personal preferences.        | no                      |
+   | Replace the Start pins with mine? Only asked after a yes to the personal preferences. On Windows 10 the answer is recorded, the pins are not applied. | no                      |
    | Plain black background on the desktop and the lock / sign-in screen?                         | no                      |
    | At the end, clear out old Windows update files? Takes 10+ minutes.                           | no                      |
 
@@ -283,6 +284,10 @@ does and where it comes from.
 - **When it shows**: taskbar and Explorer changes once Explorer restarts (Setup
   offers to), Start pins after signing out and in, policies and the new name
   after a restart.
+- **Settings known to need Windows 11** carry `MinBuild = 22000` in the data
+  files. On Windows 10 they are skipped with a log line. Start pins are
+  skipped the same way. A value without `MinBuild` is written on Windows 10
+  too, on the assumption that Windows 10 reads it.
 
 ## If Windows says the account is locked out
 
@@ -416,6 +421,14 @@ sign-in.
 - **Windows 11 Home works too**, but `(policy)` settings are Group Policies and
   Home ignores some of them. They are still written and may count as changed
   in the summary. The `Why` line says which need Education or Enterprise.
+- **Windows 10 22H2 runs in a limited manner**: the settings marked `MinBuild`
+  (the left-aligned taskbar and notification-center clock, the Start values,
+  lock-screen widgets, the startup-delay and search-without-WebView2 tweaks,
+  the Windows AI policies (Recall, Click to Do, the Settings AI agent)) are skipped. Start pins are not a
+  `MinBuild` entry: the question is still asked and the answer recorded, but
+  the pins are applied on build 22000+ (Windows 11) only. Windows 10 is out of
+  regular support since October 2025; security updates come through ESU
+  enrollment only.
 - **`HKCU` settings apply to the account that runs Setup.** Another account on
   the same PC needs its own run. When the account signed in is not the one
   Setup runs as (someone typed another account's password at the admin

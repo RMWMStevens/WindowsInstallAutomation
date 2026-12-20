@@ -211,6 +211,21 @@ function Get-ManagedReason {
     if ($mdm) { 'enrolled in device management' }
 }
 
+# The Windows build, read once per run and cached, so the gate in Setup.ps1
+# and the MinBuild checks in Set-RegList compare the same number. Read from
+# the registry, like Start-Log does: [Environment]::OSVersion can report an
+# older Windows when the host program is not manifested for it.
+function Get-OSBuild {
+    if ($null -eq $script:OSBuild) {
+        $current = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction Stop).CurrentBuild
+        if ($current -notmatch '^\d+$') {
+            throw "CurrentBuild in the registry is '$current', not a build number, so Setup cannot check the Windows version and stops."
+        }
+        $script:OSBuild = [int]$current
+    }
+    $script:OSBuild
+}
+
 
 # === 0. Restore point ========================================================
 
@@ -639,7 +654,13 @@ function Set-RegValue {
 function Set-RegList {
     param([Parameter(Mandatory)][object[]]$Items, [Parameter(Mandatory)][string]$Step, [switch]$WorkPC)
     $restart = $false
+    $build = Get-OSBuild
     foreach ($t in $Items) {
+        # MinBuild: skip a setting that needs a newer Windows, so no value is written
+        if ($t.MinBuild -and $build -lt $t.MinBuild) {
+            Add-Result $Step $t.Name Skipped "left alone, needs build $($t.MinBuild) or later (this PC has $build)"
+            continue
+        }
         if ($WorkPC -and $t.NotOnWork) { Add-Result $Step $t.Name Skipped 'left alone, this is a work PC'; continue }
         if ($t.TaskbarAutoHide) { Set-TaskbarAutoHide -Name $t.Name -Step $Step; continue }
         # Never create the key of a service this PC does not have.

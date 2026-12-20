@@ -1,6 +1,7 @@
 # Notes for Claude
 
-My Windows 11 setup script. PowerShell 5.1, console only, no GUI. Started with
+My Windows setup script: Windows 11, and Windows 10 22H2 in a limited manner.
+PowerShell 5.1, console only, no GUI. Started with
 `irm https://rapps.dev/wia | iex` (runs Bootstrap.ps1 from main) or Setup.cmd.
 
 ## How I work
@@ -50,7 +51,6 @@ My Windows 11 setup script. PowerShell 5.1, console only, no GUI. Started with
 - Not worth automating: Windows Update, anything with 2FA, restoring data.
 - A MANUAL.md checklist; it was too specific to me.
 - A stable branch or tag for the one-liner; it runs main.
-- Windows 10 support. Setup stops on it.
 - Removing an older Office to install Microsoft 365; Setup leaves any Office alone.
 - Keeping Recall on a work PC; it goes everywhere. Accepting a Dutch "j" for yes.
 - Gaming tweaks: Windows' defaults cover Game Mode and GPU scheduling; the rest
@@ -58,6 +58,11 @@ My Windows 11 setup script. PowerShell 5.1, console only, no GUI. Started with
 
 ## Background
 
+- Windows 10 22H2 (build 19045) runs in a limited manner, Windows 11 in full:
+  data entries with `MinBuild` are skipped on builds below their number
+  (Set-RegList), and Start pins need build 22000+. The gate in Setup.ps1 and
+  the MinBuild checks share Get-OSBuild, which reads CurrentBuild from the
+  registry and caches it per run.
 - Widgets: Windows blocks scripts from writing its policy (AllowNewsAndInterests,
   "unauthorized operation"), so apps-remove.psd1 removes the app instead.
 - Search without WebView2 (feature 1694661260), tested Nov 2026 on build 26300:
