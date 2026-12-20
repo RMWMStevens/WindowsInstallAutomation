@@ -80,6 +80,9 @@
            Why  = '(policy) WindowsAI/DisableSettingsAgent. Education and Enterprise only.'
            Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
            Value = 'DisableSettingsAgent'; Data = 1; MinBuild = 22000 }
+        # Paint AI policies: app-version dependent, not OS-build (Paint is a Store app that
+        # updates on its own), so they stay untagged on purpose. On the real Windows 10 laptop,
+        # check whether the Paint version there reads them; tag MinBuild if it does not.
         @{ Name = 'Paint: no Cocreator'
            Why  = '(policy) WindowsAI/DisableCocreator.'
            Key  = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint'

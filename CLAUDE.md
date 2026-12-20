@@ -58,8 +58,8 @@ PowerShell 5.1, console only, no GUI. Started with
 
 ## Background
 
-- Windows 10 22H2 (build 19045) and later runs in a limited manner: data
-  entries with `MinBuild` are skipped on builds below their number
+- Windows 10 22H2 (build 19045) runs in a limited manner, Windows 11 in full:
+  data entries with `MinBuild` are skipped on builds below their number
   (Set-RegList), and Start pins need build 22000+. The gate in Setup.ps1 and
   the MinBuild checks share Get-OSBuild, which reads CurrentBuild from the
   registry and caches it per run.
