@@ -424,7 +424,7 @@ sign-in.
 - **Windows 10 22H2 runs in a limited manner**: the settings marked `MinBuild`
   (the left-aligned taskbar and notification-center clock, the Start values,
   lock-screen widgets, the startup-delay and search-without-WebView2 tweaks,
-  the Recall and Click to Do policies) are skipped. Start pins are not a
+  the Windows AI policies (Recall, Click to Do, the Settings AI agent)) are skipped. Start pins are not a
   `MinBuild` entry: the question is still asked and the answer recorded, but
   the pins are applied on build 22000+ (Windows 11) only. Windows 10 is out of
   regular support since October 2025; security updates come through ESU
