@@ -656,7 +656,7 @@ function Set-RegList {
     $restart = $false
     $build = Get-OSBuild
     foreach ($t in $Items) {
-        # MinBuild: skip a setting that needs a newer Windows, so no value is written
+        # MinBuild: skip on builds below the tag, so no value is written there
         if ($t.MinBuild -and $build -lt $t.MinBuild) {
             Add-Result $Step $t.Name Skipped "left alone, needs build $($t.MinBuild) or later (this PC has $build)"
             continue
