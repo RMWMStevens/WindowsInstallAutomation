@@ -466,3 +466,7 @@ Restart, open Windows Sandbox, copy the repo in and run `Setup.cmd`. You get a
 clean Windows in seconds and throw it away afterwards. Sandbox needs Pro or
 higher, and has no Microsoft Store and no winget, so only the removals and the
 settings can be tried there.
+
+## Licence
+
+MIT: see [`LICENSE`](LICENSE). Third-party parts: [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
