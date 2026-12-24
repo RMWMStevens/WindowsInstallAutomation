@@ -1,3 +1,5 @@
+![WindowsInstallAutomation logo](docs/logo.svg)
+
 # WindowsInstallAutomation
 
 Sets up a fresh Windows 11 or Windows 10 (22H2) install the way I want it:
