@@ -20,7 +20,7 @@ update for example.
 3. Open PowerShell and paste:
 
    ```powershell
-   irm https://rapps.dev/wia | iex
+   irm https://rapps.dev/run-wia | iex
    ```
 
    This downloads the latest version from GitHub to a temp folder and starts
@@ -69,7 +69,7 @@ ZIP**), extract it, make the changes and double-click `Setup.cmd`.
 Arguments work with the one-liner too:
 
 ```powershell
-& ([scriptblock]::Create((irm https://rapps.dev/wia))) -WhatIf
+& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf
 ```
 
 ## Picking apps
@@ -368,7 +368,7 @@ System Restore can undo more, back to a restore point from before the first
 run, but removed Store apps often come back broken, and a feature update
 deletes restore points.
 
-With the one-liner: `& ([scriptblock]::Create((irm https://rapps.dev/wia))) -Restore`
+With the one-liner: `& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -Restore`
 
 ## What is where
 
