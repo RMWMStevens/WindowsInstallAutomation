@@ -39,7 +39,7 @@ update for example.
    | Update the apps from the menu that are already on this PC?                                   | no                      |
    | Remove the Xbox apps too? Say no on a gaming PC.                                             | no                      |
    | Apply my personal preferences (`data\tweaks-personal.psd1`)? Say no on someone else's PC.    | no                      |
-   | Replace the Start and taskbar pins with mine? Only asked after a yes to the personal preferences. On Windows 10 the answer is recorded, the pins are not applied. | no                      |
+   | Replace the Start and taskbar pins with mine? Only asked after a yes to the personal preferences. Before Windows 11 24H2 the answer is recorded, the pins are not applied. | no                      |
    | Plain black background on the desktop and the lock / sign-in screen?                         | no                      |
    | At the end, clear out old Windows update files? Takes 10+ minutes.                           | no                      |
 
@@ -118,7 +118,8 @@ Crush, TikTok, Netflix and the like) that Windows or the PC maker put there.
 Type the numbers of the ones to keep, on a friend's PC for example; Enter
 removes them all. Sponsored apps someone installed from the Store are not
 listed and stay. The sponsored tiles in Start are not apps, only links to the
-Store; unpin them by hand.
+Store; yes to the question about the pins replaces them,
+otherwise unpin them by hand.
 
 ## What Setup does
 
@@ -365,7 +366,8 @@ Not put back:
 - The PC's name and the lock screen picture. Change them in Settings.
 - The Start and taskbar pins, and which PowerToys tools are on. Change them
   there.
-- System Protection, and the winget pin on Node.js.
+- System Protection, the winget pin on Node.js, and `%USERPROFILE%\.local\bin` in
+  your `PATH`.
 - Runs from before `-Restore` existed (November 2026), which did not write
   down the old values, runs whose log has no PC ID in its name (the first
   versions, `setup-<date>.log`), runs whose logs were deleted, and runs by
@@ -442,7 +444,7 @@ pins an app again after you unpin it.
 - **Windows 10 22H2 runs in a limited manner**: the settings marked `MinBuild`
   in `data\*.psd1` are skipped, with a log line. The pins are not a
   `MinBuild` entry: the question is still asked and the answer recorded, but
-  the pins are applied on build 22000+ (Windows 11) only. Windows 10 is out of
+  the pins are applied on build 26100+ (Windows 11 24H2) only. Windows 10 is out of
   regular support since October 2025; security updates come through ESU
   enrollment only.
 - **`HKCU` settings apply to the account that runs Setup.** Another account on

@@ -55,7 +55,8 @@
         @{ Group = 'Dev'; Name = 'Postman';         Id = 'Postman.Postman' }
         # winget's Claude Code does not update itself, this one does.
         @{ Group = 'Dev'; Name = 'Claude Code';     Run = 'irm https://claude.ai/install.ps1 | iex'; Exe = 'claude.exe' }
-        # winget's Mistral Vibe is far behind. uv is the Python tool its makers install it with.
+        # winget's Mistral Vibe is far behind. uv is the Python tool its makers
+        # install it with on Windows, on Python 3.14.
         @{ Group = 'Dev'; Name = 'Mistral Vibe';    Run = 'uv tool install --python 3.14 mistral-vibe'; Exe = 'vibe.exe'; Needs = 'astral-sh.uv' }
         # The Visual Studio Installer offers its updates; through winget they fail.
         @{ Group = 'Dev'; Name = 'Visual Studio Community 2026'; Id = 'Microsoft.VisualStudio.Community'; NoUpdate = $true

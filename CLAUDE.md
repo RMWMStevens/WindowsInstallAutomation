@@ -30,6 +30,8 @@ PowerShell 5.1, console only, no GUI. Started with
 - Leave services, scheduled tasks, firewall, Defender and activation alone.
   Exception, on request: the Windows AI service (WSAIFabricSvc).
 - Every registry write goes through Set-RegValue or Save-Undo, so -Restore can undo it.
+  Exception: .local\bin in the user's PATH. Putting the old PATH back would drop
+  what other installers added since.
 - A new yes/no question needs a Read-Answer key in Setup.ps1, the answer in
   the Answers record, and a label in Format-Answers.
 
@@ -60,7 +62,7 @@ PowerShell 5.1, console only, no GUI. Started with
 
 - Windows 10 22H2 (build 19045) runs in a limited manner, Windows 11 in full:
   data entries with `MinBuild` are skipped on builds below their number
-  (Set-RegList), and Start pins need build 22000+. The gate in Setup.ps1 and
+  (Set-RegList), and the Start and taskbar pins need build 26100+. The gate in Setup.ps1 and
   the MinBuild checks share Get-OSBuild, which reads CurrentBuild from the
   registry and caches it per run.
 - Widgets: Windows blocks scripts from writing its policy (AllowNewsAndInterests,
@@ -103,7 +105,8 @@ PowerShell 5.1, console only, no GUI. Started with
 - Start-Process -Wait in Windows PowerShell also waits for every process the
   installer starts. Kept on purpose: uninstallers that restart themselves from
   %TEMP% need it. An installer that leaves a program running (a browser, say)
-  makes Setup wait until it closes.
+  makes Setup wait until it closes,
+  unless its entry in apps-install.psd1 has `OnlyInstaller`.
 - The spare log folder must stay private to the account (AppData\Local):
   -Restore trusts the logs for this account's own settings.
 - Friends' PCs have one account, an admin. The account check and the keep

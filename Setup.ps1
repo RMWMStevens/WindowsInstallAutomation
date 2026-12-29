@@ -251,11 +251,11 @@ try {
 
         if ($set.Step -eq 'personal') { Set-PowerToys -On $powerToysOn -Step 'personal' }
         if ($set.Step -eq 'personal' -and $doPins) {
-            # Windows 10 has no policy for Start pins, and its taskbar one locks Start.
-            if ((Get-OSBuild) -lt 22000) { Add-Result personal 'Start and taskbar pins' Skipped 'left alone, Windows 11 only' }
+            # Before 24H2 Windows has no such policy for Start, and cannot pin to the taskbar just once.
+            if ((Get-OSBuild) -lt 26100) { Add-Result personal 'Start and taskbar pins' Skipped 'left alone, they need Windows 11 24H2 or later' }
             else {
-                Set-PinPolicy -Name 'Start pins' -File "$data\start-pins.json" -Switch 'ConfigureStartPins' -PathValue 'ConfigureStartPinsJSON' -Step 'personal'
-                Set-PinPolicy -Name 'Taskbar pins' -File "$data\taskbar-pins.xml" -Switch 'LockedStartLayout' -PathValue 'StartLayoutFile' -Step 'personal'
+                Set-PinPolicy -Name 'Start pins' -File "$data\start-pins.json" -Switch 'ConfigureStartPins' -PathValue 'ConfigureStartPinsJSON' -Step 'personal' -WorkPC:$workPC
+                Set-PinPolicy -Name 'Taskbar pins' -File "$data\taskbar-pins.xml" -Switch 'LockedStartLayout' -PathValue 'StartLayoutFile' -Step 'personal' -WorkPC:$workPC
             }
         }
         # Not a registry value, so it is not in the file. Not on a work PC: the employer's policy owns it.

@@ -596,7 +596,10 @@ function Install-FromUrl {
                 }
                 break
             }
-            catch { if ($try -eq 2) { throw } }
+            catch {
+                if ($try -eq 2) { throw }
+                Write-Log "${Name}: $($_.Exception.Message). Trying once more." -Level Warn
+            }
         }
         Write-Log "${Name}: installing..."
         $proc = @{ FilePath = $file; Wait = -not $OnlyInstaller; PassThru = $true; ErrorAction = 'Stop' }
@@ -764,19 +767,26 @@ function Set-TaskbarAutoHide {
 function Set-PinPolicy {
     param(
         [Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$File, [Parameter(Mandatory)][string]$Switch,
-        [Parameter(Mandatory)][string]$PathValue, [Parameter(Mandatory)][string]$Step
+        [Parameter(Mandatory)][string]$PathValue, [Parameter(Mandatory)][string]$Step, [switch]$WorkPC
     )
+    $shows = 'show after signing out and in'
     $copy = Join-Path $script:WorkDir (Split-Path $File -Leaf)
+    $theirs = (Get-ItemProperty $script:PinKey -ErrorAction SilentlyContinue).$PathValue
+    if ($WorkPC -and $theirs -and $theirs -ne $copy) { return Add-Result $Step $Name Skipped "left alone, someone set $PathValue to '$theirs'" }
     try {
         # Only when it differs: Windows applies a taskbar file with a newer date again.
-        if (-not $WhatIfPreference -and (-not (Test-Path $copy) -or (Get-FileHash $copy).Hash -ne (Get-FileHash $File).Hash)) {
-            Copy-Item $File $copy -Force -ErrorAction Stop
-            (Get-Item $copy).LastWriteTime = Get-Date
+        if (-not (Test-Path $copy) -or [IO.File]::ReadAllText($copy) -ne [IO.File]::ReadAllText($File)) {
+            if ($WhatIfPreference) { Add-Result $Step "$Name, list" WhatIf "would copy it to $copy" }
+            else {
+                Copy-Item $File $copy -Force -ErrorAction Stop
+                (Get-Item $copy).LastWriteTime = Get-Date
+                Add-Result $Step "$Name, list" Changed "copied to $copy ($shows)"
+            }
         }
     }
     catch { return Add-Result $Step $Name Failed $_.Exception.Message }
     $null = Set-RegValue -Key $script:PinKey -Value $PathValue -Data $copy -Type ExpandString -Label "$Name, file" -Step $Step
-    $null = Set-RegValue -Key $script:PinKey -Value $Switch -Data 1 -Label "$Name (show after signing out and in)" -Step $Step
+    $null = Set-RegValue -Key $script:PinKey -Value $Switch -Data 1 -Label "$Name ($shows)" -Step $Step -KeepPolicies:$WorkPC
 }
 
 # Leaves only the PowerToys tools in $On on, and lets PowerToys start at sign-in:
@@ -809,10 +819,13 @@ function Set-PowerToys {
         $json = (ConvertTo-Json @{ settings = $settings } -Compress -Depth 10) -replace '(\\*)"', '$1$1\"' -replace ' ', '\u0020'
         $session = (Get-Process -Id $PID).SessionId
         Get-Process PowerToys* -ErrorAction SilentlyContinue | Where-Object SessionId -eq $session | Stop-Process -Force -ErrorAction SilentlyContinue
-        $null = & $dsc set --resource settings --module App --input $json
-        $after = & $read
+        try {
+            $out = & $dsc set --resource settings --module App --input $json 2>&1 | Out-String
+            if ($LASTEXITCODE -ne 0) { throw "PowerToys.DSC.exe set: exit $LASTEXITCODE, $($out.Trim())" }
+            $after = & $read
+        }
         # As its installer starts it: without admin rights.
-        Start-Process (Join-Path $dir 'PowerToys.exe') -ArgumentList '--dont-elevate' -ErrorAction Stop
+        finally { Start-Process (Join-Path $dir 'PowerToys.exe') -ArgumentList '--dont-elevate' }
         if (-not $after.startup -or ($after.enabled.PSObject.Properties | Where-Object { $_.Value -ne ($_.Name -in $On) })) { throw 'PowerToys did not take the settings' }
         Add-Result $Step $name Changed "only $($On -join ', ') on"
     }
