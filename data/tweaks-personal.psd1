@@ -1,6 +1,6 @@
 @{
     # My own taste, not for other people's PCs: taskbar, Explorer, dark mode
-    # and typing. Applied together with the Start pins in start-pins.json.
+    # and typing, and which PowerToys tools are on.
     # Format: see tweaks-general.psd1.
     Personal = @(
 
@@ -24,6 +24,10 @@
         @{ Name = 'Start: no recently added apps'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Start'
            Value = 'ShowRecentList'; Data = 0; Explorer = $true }
+        @{ Name = 'No recent files in Start, jump lists and Explorer'
+           Why  = '(unchecked) Start settings: the switch for recommended and recent files in Start, File Explorer and Jump Lists, off.'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+           Value = 'Start_TrackDocs'; Data = 0; Explorer = $true }
         @{ Name = 'Alt+Tab shows windows only'
            Why  = 'No browser tabs in Alt+Tab.'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
@@ -45,6 +49,33 @@
         @{ Name = 'Copy dialog shows details'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\OperationStatusManager'
            Value = 'EnthusiastMode'; Data = 1 }
+
+        # --- right-click menu (Settings > Personalization > Context Menu, since October 2026) ---
+        @{ Name = 'Right-click menu: no app extensions submenu'
+           Why  = 'Only the apps turned on below then show, straight in the menu.'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\ShowExtensions'
+           Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: no Customize'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\ShowCustomizeMenu'
+           Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: no "Show more options"'
+           Why  = 'Shift + right-click still opens the old menu.'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\ShowMore'
+           Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: Terminal'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.WindowsTerminal_8wekyb3d8bbwe'
+           Value = 'Enabled'; Data = 1; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: PowerRename'
+           Why  = '(unchecked) Same kind of value as Terminal.'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.PowerToys.PowerRenameContextMenu_8wekyb3d8bbwe'
+           Value = 'Enabled'; Data = 1; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: File Locksmith'
+           Why  = '(unchecked) Same kind of value as Terminal.'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.PowerToys.FileLocksmithContextMenu_8wekyb3d8bbwe'
+           Value = 'Enabled'; Data = 1; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: no Notepad'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.WindowsNotepad_8wekyb3d8bbwe'
+           Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
 
         # --- look ---
         @{ Name = 'Dark mode for apps'
@@ -94,4 +125,9 @@
            Key  = 'HKLM:\SOFTWARE\Policies\Microsoft\Power\PowerSettings\f15576e8-98b7-4186-b944-eafa664402d9'
            Value = 'DCSettingIndex'; Data = 0 }
     )
+
+    # The PowerToys tools that stay on; Setup turns every other one off, new ones
+    # too. Names as in %LOCALAPPDATA%\Microsoft\PowerToys\settings.json. Only Color
+    # Picker needs PowerToys running; the others are in Explorer's menus and previews.
+    PowerToysOn = 'PowerRename', 'ColorPicker', 'File Explorer Preview', 'File Locksmith'
 }

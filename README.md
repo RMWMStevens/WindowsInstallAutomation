@@ -39,7 +39,7 @@ update for example.
    | Update the apps from the menu that are already on this PC?                                   | no                      |
    | Remove the Xbox apps too? Say no on a gaming PC.                                             | no                      |
    | Apply my personal preferences (`data\tweaks-personal.psd1`)? Say no on someone else's PC.    | no                      |
-   | Replace the Start pins with mine? Only asked after a yes to the personal preferences. On Windows 10 the answer is recorded, the pins are not applied. | no                      |
+   | Replace the Start and taskbar pins with mine? Only asked after a yes to the personal preferences. Before Windows 11 24H2 the answer is recorded, the pins are not applied. | no                      |
    | Plain black background on the desktop and the lock / sign-in screen?                         | no                      |
    | At the end, clear out old Windows update files? Takes 10+ minutes.                           | no                      |
 
@@ -118,7 +118,8 @@ Crush, TikTok, Netflix and the like) that Windows or the PC maker put there.
 Type the numbers of the ones to keep, on a friend's PC for example; Enter
 removes them all. Sponsored apps someone installed from the Store are not
 listed and stay. The sponsored tiles in Start are not apps, only links to the
-Store; unpin them by hand.
+Store. On Windows 11 24H2 or later, yes to the question about the pins replaces
+them; otherwise unpin them by hand.
 
 ## What Setup does
 
@@ -177,17 +178,19 @@ scheduled tasks, the firewall, antivirus settings and activation.
 - **Update apps: yes** updates the apps from `data\apps-install.psd1` that are
   on this PC, one by one with winget, also ones that were installed by hand. Apps
   that are not in the menu are left alone, and so are Store apps (the Store
-  updates them), Microsoft 365 (updates itself) and Visual Studio (the Visual
+  updates them), Microsoft 365, STACK and Claude Code (they update themselves),
+  Mistral Vibe (it says when there is a new version) and Visual Studio (the Visual
   Studio Installer offers its updates). Node.js stays on its major version:
   Setup pins it in winget, and that pin stays. `winget pin remove --id
   OpenJS.NodeJS.LTS` lets it move on.
 - **Xbox: yes** also removes the eight Xbox parts at the bottom of
   `data\apps-remove.psd1`. Games that sign in with Xbox need them.
-- **Personal: yes** applies `data\tweaks-personal.psd1` and turns off the
-  account lockout (see below).
-- **Start pins: yes** replaces the pins in Start with the apps in
-  `data\start-pins.json`, my own selection, at the next sign-in. After that
-  Start is yours to change.
+- **Personal: yes** applies `data\tweaks-personal.psd1`, sets up PowerToys and
+  turns off the account lockout (see below).
+- **Start and taskbar pins: yes** replaces the pins in Start with the apps in
+  `data\start-pins.json` and Windows' own taskbar pins with the ones in
+  `data\taskbar-pins.xml`, my own selection, at the next sign-in. After that
+  both are yours to change. An app that is not on the PC gets no pin.
 - **Black background: yes** turns the desktop, lock screen and sign-in screen
   plain black.
 - **A new name** takes effect at the next restart.
@@ -232,15 +235,23 @@ does and where it comes from.
 
 - **Taskbar**: hides itself until you point at it, icons on the left, no task
   view button and no search box (typing in Start still searches); the clock
-  also shows in the notification center. Start shows no recently added apps.
+  also shows in the notification center. Start shows no recently added apps,
+  and Start and the jump lists show no recent files.
   Alt+Tab shows windows, not browser tabs.
 - **Explorer** opens on This PC, shows hidden files and the copy window's
   details, and shows no recent files or frequent folders.
+- **Right-click menu**: Terminal, PowerRename and File Locksmith show straight in
+  the menu. The submenu with app extensions, "Show more options" and "Customize"
+  are gone, so other apps' entries do not show; turn one on in Settings >
+  Personalization > Context Menu. Shift + right-click opens the old menu.
 - **Dark mode** for Windows and apps.
 - **Typing**: no autocorrect or text suggestions.
 - **Edge**: no sidebar or Copilot, also on a work PC.
 - **Misc**: clipboard history (Win+V); a sleeping laptop on battery drops
   Wi-Fi, so mail and messages arrive once it wakes.
+- **PowerToys**, when it is on the PC: only PowerRename, Color Picker, the File
+  Explorer add-ons and File Locksmith stay on (`PowerToysOn` in
+  the file), and it starts at sign-in, which Color Picker needs.
 - **No account lockout**, outside the file: sets the account lockout threshold
   to 0, so Windows never locks an account after wrong passwords. Without it, a
   lockout can come for no clear reason and keeps you out for 10 minutes; with
@@ -284,11 +295,12 @@ does and where it comes from.
 - **A `(policy)` setting** locks its switch: Settings greys it out and may say
   "managed by your organization", and so does Edge. That is expected.
 - **When it shows**: taskbar and Explorer changes once Explorer restarts (Setup
-  offers to), Start pins after signing out and in, policies and the new name
+  offers to), Start and taskbar pins after signing out and in, policies and the new name
   after a restart.
 - **Settings marked `MinBuild = 22000`** in the data files are skipped on
   Windows 10, with a log line: the ones that need Windows 11, and some that
-  showed no trace on a Windows 10 laptop. Start pins are skipped the same way.
+  showed no trace on a Windows 10 laptop. The pins need
+  Windows 11 24H2 or later.
   A value without `MinBuild` is written on Windows 10 too, on the assumption
   that Windows 10 reads it.
 
@@ -339,8 +351,8 @@ Setup.cmd -Restore
 
 Puts the settings Setup changed back to how they were before the first run:
 the tweaks, personal and privacy settings, the Windows AI service, the account
-lockout threshold and the desktop background, and it removes the Start pins
-policy. Before Setup changes a setting, it writes the old value in that run's
+lockout threshold and the desktop background, and it removes the policies for
+the Start and taskbar pins. Before Setup changes a setting, it writes the old value in that run's
 log. `-Restore` reads those back, newest run first, and asks once before
 changing anything. Policies and settings for the whole PC are only put back
 while they are in Setup's data files, so a log someone edited cannot change
@@ -356,9 +368,11 @@ Not put back:
   onedrive.com. Recall: after `-Restore` and a restart, turn it on again in
   Windows Features.
 - Installed apps. Uninstall them in Settings > Apps if you want.
-- The PC's name, the lock screen picture and the Start pins (Start keeps
-  them). Change them in Settings.
-- System Protection, and the winget pin on Node.js.
+- The PC's name and the lock screen picture. Change them in Settings.
+- The Start and taskbar pins, and which PowerToys tools are on. Change them
+  there.
+- System Protection, the winget pin on Node.js, and `%USERPROFILE%\.local\bin` in
+  your `PATH`.
 - Runs from before `-Restore` existed (November 2026), which did not write
   down the old values, runs whose log has no PC ID in its name (the first
   versions, `setup-<date>.log`), runs whose logs were deleted, and runs by
@@ -380,10 +394,11 @@ data\apps-install.psd1      the apps you can choose from
 data\apps-remove.psd1       what gets removed, every run
 data\apps-office.xml        how Microsoft 365 is installed (Word, Excel, PowerPoint)
 data\tweaks-general.psd1    general tweaks against ads and nags, and speed-ups, fine on any PC
-data\tweaks-personal.psd1   my own taste: taskbar, Explorer, dark mode, typing
+data\tweaks-personal.psd1   my own taste: taskbar, Explorer, dark mode, typing, PowerToys
 data\privacy-general.psd1   privacy on every PC: ads, typing and speech data, activity history, AI
 data\privacy-strict.psd1    stricter privacy, if wanted: diagnostics, error reports, Office online
 data\start-pins.json        my personal Start pins
+data\taskbar-pins.xml       my personal taskbar pins
 tools\Helpers.ps1           the functions Setup.ps1 uses
 tools\Start-Setup.ps1       opens Setup as admin, in Windows Terminal when there
 tools\Test-AppIds.ps1       checks that every app ID still exists in winget
@@ -396,6 +411,9 @@ tools\Test-AppIds.ps1       checks that every app ID still exists in winget
 ```powershell
 @{ Group = 'Tools'; Name = 'Firefox'; Id = 'Mozilla.Firefox' }
 ```
+
+An app that winget installs badly can use its maker's download (`Url`) or install
+command (`Run`); the top of the file explains the fields.
 
 Get the ID with `winget search firefox`. For a Store app add `Source = 'msstore'`.
 IDs get renamed, and an app whose ID was renamed fails with "not found in
@@ -419,15 +437,19 @@ Microsoft documents are fine; say where in `Why`.
 at the top of the file. Without it, Windows resets Start to this list at every
 sign-in.
 
+**Taskbar pins**: one line per app in `data\taskbar-pins.xml`, left to right.
+`Get-StartApps` lists the IDs. Keep `PinGeneration="1"`: without it, Windows
+pins an app again after you unpin it.
+
 ## Good to know
 
 - **Windows 11 Home works too**, but `(policy)` settings are Group Policies and
   Home ignores some of them. They are still written and may count as changed
   in the summary. The `Why` line says which need Education or Enterprise.
 - **Windows 10 22H2 runs in a limited manner**: the settings marked `MinBuild`
-  in `data\*.psd1` are skipped, with a log line. Start pins are not a
+  in `data\*.psd1` are skipped, with a log line. The pins are not a
   `MinBuild` entry: the question is still asked and the answer recorded, but
-  the pins are applied on build 22000+ (Windows 11) only. Windows 10 is out of
+  the pins are applied on build 26100+ (Windows 11 24H2) only. Windows 10 is out of
   regular support since October 2025; security updates come through ESU
   enrollment only.
 - **`HKCU` settings apply to the account that runs Setup.** Another account on
@@ -442,6 +464,10 @@ sign-in.
   run Setup again.
 - **Store apps** (WhatsApp, Spotify, Twinkle Tray) can fail when you are not
   signed in to the Microsoft Store. Sign in there and run Setup again.
+- **Claude Code and Mistral Vibe** come from their makers' own install commands
+  and land in `%USERPROFILE%\.local\bin`, which Setup adds to your `PATH`. Vibe
+  also brings uv (through winget), which fetches the Python it needs. Sign in to
+  both yourself: run `claude` and `vibe`.
 - **Removed Store apps can be reinstalled** from the Store at any time.
 - **Logs** go to `Documents\WindowsInstallAutomation\logs`, one per run,
   wherever Setup ran from. They are in the Documents of the account that
@@ -450,8 +476,9 @@ sign-in.
   Setup cannot write there (Controlled folder access can block it), it says
   so and uses `%LOCALAPPDATA%\WindowsInstallAutomation` instead; `-Restore`
   reads both. The summary always shows where the log is. The black background
-  picture lives in that folder too, next to a `README.txt`. Delete the folder
-  whenever you like; only `-Restore` needs the logs.
+  picture and the files with the pins live in that folder too, next to a
+  `README.txt`. Delete the folder whenever you like after the next sign-in;
+  only `-Restore` needs the logs.
 - **If PowerShell is restricted** on a PC (company policies can do that),
   Setup says so and stops.
 - **Registry keys move between Windows releases.** If a setting stops working

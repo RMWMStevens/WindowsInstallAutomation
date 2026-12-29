@@ -4,13 +4,14 @@
 
 $apps = (Import-PowerShellDataFile (Join-Path (Split-Path $PSScriptRoot) 'data\apps-install.psd1')).Apps
 $bad = foreach ($app in $apps) {
-    if ($app.Url) {
-        $what = $app.Url
-        try { $null = Invoke-WebRequest -Uri $app.Url -Method Head -UseBasicParsing -ErrorAction Stop; $ok = $true } catch { $ok = $false }
+    $url = if ($app.Url) { $app.Url } elseif ($app.Run -match 'https://\S+') { $Matches[0] }
+    if ($url) {
+        $what = $url
+        try { $null = Invoke-WebRequest -Uri $url -Method Head -UseBasicParsing -ErrorAction Stop; $ok = $true } catch { $ok = $false }
     }
     else {
-        $what = $app.Id
-        $null = & winget show --id $app.Id --exact --source $(if ($app.Source) { $app.Source } else { 'winget' }) --accept-source-agreements 2>&1
+        $what = if ($app.Id) { $app.Id } else { $app.Needs }
+        $null = & winget show --id $what --exact --source $(if ($app.Source) { $app.Source } else { 'winget' }) --accept-source-agreements 2>&1
         $ok = $LASTEXITCODE -eq 0
     }
     if ($ok) { Write-Host ("  ok    {0,-45} {1}" -f $what, $app.Name) -ForegroundColor DarkGray }

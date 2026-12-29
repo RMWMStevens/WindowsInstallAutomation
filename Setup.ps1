@@ -9,7 +9,7 @@
       2. Install apps      the ones you picked; then, if you say so, update the menu's apps on this PC
       3. Tweaks            data\tweaks-general.psd1
       4. Privacy           data\privacy-general.psd1, and data\privacy-strict.psd1 if you want it
-      5. Personal          data\tweaks-personal.psd1, no account lockout, and my Start pins if you want them
+      5. Personal          data\tweaks-personal.psd1, PowerToys, no account lockout, and my Start and taskbar pins if you want them
       6. Extras            new PC name, black background
       7. Clean-up          DISM /StartComponentCleanup
     Every step checks first, so running it again only changes what has drifted.
@@ -73,7 +73,8 @@ $data          = Join-Path $PSScriptRoot 'data'
 $appList       = (Import-PowerShellDataFile "$data\apps-install.psd1" -ErrorAction Stop).Apps
 $removeData    = Import-PowerShellDataFile "$data\apps-remove.psd1" -ErrorAction Stop
 $tweaks        = (Import-PowerShellDataFile "$data\tweaks-general.psd1" -ErrorAction Stop).Tweaks
-$personal      = (Import-PowerShellDataFile "$data\tweaks-personal.psd1" -ErrorAction Stop).Personal
+$personalData  = Import-PowerShellDataFile "$data\tweaks-personal.psd1" -ErrorAction Stop
+$personal, $powerToysOn = $personalData.Personal, $personalData.PowerToysOn
 $privacyAll    = (Import-PowerShellDataFile "$data\privacy-general.psd1" -ErrorAction Stop).Privacy
 $privacyStrict = (Import-PowerShellDataFile "$data\privacy-strict.psd1" -ErrorAction Stop).Privacy
 
@@ -97,7 +98,7 @@ if ($Restore) {
     }
     Write-Host ''
     Write-Host ' Removed apps are not put back: reinstall them from the Microsoft Store, OneDrive from' -ForegroundColor Yellow
-    Write-Host ' onedrive.com. Start keeps its pins, and the lock screen its picture.' -ForegroundColor Yellow
+    Write-Host ' onedrive.com. Start and the taskbar keep their pins, PowerToys its settings, and the lock screen its picture.' -ForegroundColor Yellow
     exit ([int](@($script:Results | Where-Object Status -eq 'Failed').Count -gt 0))
 }
 
@@ -160,8 +161,8 @@ $doPrivacy   = Read-Answer $reuse Privacy 'Apply the privacy settings (data\priv
 $doStrict    = $doPrivacy -and -not $workPC -and (Read-Answer $reuse PrivacyStrict 'Apply the strict privacy settings too (data\privacy-strict.psd1)?')
 $updateApps  = Read-Answer $reuse UpdateApps 'Update the apps from the menu that are already on this PC (winget)?'
 $removeXbox  = Read-Answer $reuse RemoveXbox 'Remove the Xbox apps too (keep them on a gaming PC)?'
-$doPersonal  = Read-Answer $reuse Personal 'Apply my personal preferences (data\tweaks-personal.psd1, and no account lockout)?'
-$doPins      = $doPersonal -and (Read-Answer $reuse StartPins 'Replace the Start pins with mine (data\start-pins.json)?')
+$doPersonal  = Read-Answer $reuse Personal 'Apply my personal preferences (data\tweaks-personal.psd1, PowerToys, and no account lockout)?'
+$doPins      = $doPersonal -and (Read-Answer $reuse StartPins 'Replace the Start and taskbar pins with mine (data\start-pins.json, data\taskbar-pins.xml)?')
 $blackScreen = if ($same) { $false } else { Read-YesNo 'Plain black background on the desktop and the lock / sign-in screen?' }
 $doCleanup   = Read-Answer $reuse Cleanup 'At the end, clear out old Windows update files (DISM component clean-up, 10+ minutes)?'
 Write-LogData 'Answers' @{ WorkPC = $workPC; Tweaks = $doTweaks; Privacy = $doPrivacy; PrivacyStrict = $doStrict; UpdateApps = $updateApps
@@ -209,11 +210,15 @@ try {
 
     # === 2. Install apps, then update them ===================================
     Write-Log 'Install apps' -Level Step
-    $haveWinget = (($chosen | Where-Object { $_.Id }) -or $updateApps) -and (Initialize-Winget)
+    $haveWinget = (($chosen | Where-Object { $_.Id -or $_.Needs }) -or $updateApps) -and (Initialize-Winget)
     foreach ($app in $chosen) {
         if ($app.Note) { Write-Log "$($app.Name): $($app.Note)" -Level Warn }
         if ($app.Url) {
-            Install-FromUrl -Name $app.Name -Url $app.Url -Signer $app.Signer -Detect $app.Detect -Arguments ("$($app.Args)".Replace('{data}', $data))
+            Install-FromUrl -Name $app.Name -Url $app.Url -Signer $app.Signer -Detect $app.Detect -Arguments ("$($app.Args)".Replace('{data}', $data)) -OnlyInstaller:([bool]$app.OnlyInstaller)
+        }
+        elseif ($app.Run) {
+            if ($app.Needs -and $haveWinget) { Install-WingetApp -Id $app.Needs -Name "$($app.Needs) (for $($app.Name))" }
+            Install-FromCommand -Name $app.Name -Run $app.Run -Exe $app.Exe
         }
         elseif ($haveWinget) { Install-WingetApp -Id $app.Id -Name $app.Name -Source $(if ($app.Source) { $app.Source } else { 'winget' }) }
     }
@@ -244,15 +249,13 @@ try {
         if (-not $set.Wanted) { Write-Log 'Skipped, you said no' -Level Skip; continue }
         if (Set-RegList -Items $set.Items -Step $set.Step -WorkPC:$workPC) { $restartExplorer = $true }
 
-        # Start pins, through the "Configure Start Pins" policy. applyOnce in the
-        # file: they replace the pins at the next sign-in, after that Start is yours.
+        if ($set.Step -eq 'personal') { Set-PowerToys -On $powerToysOn -Step 'personal' }
         if ($set.Step -eq 'personal' -and $doPins) {
-            # The Configure Start Pins policy exists on Windows 11 only.
-            if ((Get-OSBuild) -lt 22000) { Add-Result personal 'Start pins' Skipped 'left alone, Windows 11 only' }
+            # Before 24H2 Windows has no such policy for Start, and cannot pin to the taskbar just once.
+            if ((Get-OSBuild) -lt 26100) { Add-Result personal 'Start and taskbar pins' Skipped 'left alone, they need Windows 11 24H2 or later' }
             else {
-                $pins = (Get-Content "$data\start-pins.json" -Raw) -replace '\r?\n\s*', ''
-                $null = Set-RegValue -Key 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' -Value 'ConfigureStartPins' `
-                    -Data $pins -Type String -Label 'Start pins (show after signing out and in)' -Step 'personal'
+                Set-PinPolicy -Name 'Start pins' -File "$data\start-pins.json" -Switch 'ConfigureStartPins' -PathValue 'ConfigureStartPinsJSON' -Step 'personal' -WorkPC:$workPC
+                Set-PinPolicy -Name 'Taskbar pins' -File "$data\taskbar-pins.xml" -Switch 'LockedStartLayout' -PathValue 'StartLayoutFile' -Step 'personal' -WorkPC:$workPC
             }
         }
         # Not a registry value, so it is not in the file. Not on a work PC: the employer's policy owns it.
@@ -288,6 +291,6 @@ if ($restartExplorer) { Request-ExplorerRestart }
 $needsRestart = $script:Results | Where-Object { $_.Status -eq 'Changed' -and $_.Step -in 'remove', 'apps', 'tweaks', 'personal', 'privacy', 'extras' }
 if ($needsRestart -and -not $WhatIfPreference) {
     Write-Host ''
-    Write-Host ' Restart the PC to finish: policies, Start pins, removed parts of Windows and some installs need it.' -ForegroundColor Yellow
+    Write-Host ' Restart the PC to finish: policies, Start and taskbar pins, removed parts of Windows and some installs need it.' -ForegroundColor Yellow
 }
 exit ([int](@($script:Results | Where-Object Status -eq 'Failed').Count -gt 0))

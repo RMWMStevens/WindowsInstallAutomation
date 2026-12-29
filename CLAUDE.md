@@ -30,6 +30,8 @@ PowerShell 5.1, console only, no GUI. Started with
 - Leave services, scheduled tasks, firewall, Defender and activation alone.
   Exception, on request: the Windows AI service (WSAIFabricSvc).
 - Every registry write goes through Set-RegValue or Save-Undo, so -Restore can undo it.
+  Exception: .local\bin in the user's PATH. Putting the old PATH back would drop
+  what other installers added since.
 - A new yes/no question needs a Read-Answer key in Setup.ps1, the answer in
   the Answers record, and a label in Format-Answers.
 
@@ -60,7 +62,7 @@ PowerShell 5.1, console only, no GUI. Started with
 
 - Windows 10 22H2 (build 19045) runs in a limited manner, Windows 11 in full:
   data entries with `MinBuild` are skipped on builds below their number
-  (Set-RegList), and Start pins need build 22000+. The gate in Setup.ps1 and
+  (Set-RegList), and the Start and taskbar pins need build 26100+. The gate in Setup.ps1 and
   the MinBuild checks share Get-OSBuild, which reads CurrentBuild from the
   registry and caches it per run.
 - Widgets: Windows blocks scripts from writing its policy (AllowNewsAndInterests,
@@ -84,6 +86,19 @@ PowerShell 5.1, console only, no GUI. Started with
   opened, so the default is unchecked.
 - `winget list --upgrade-available` exits 0 also when nothing matches, so
   Update-Apps looks for the ID in its output instead.
+- Pin policies (StartMenu.admx, build 26300): a DWORD switch, plus the path of a
+  file in a second value (`ConfigureStartPinsJSON`, `StartLayoutFile`). The JSON
+  itself in `ConfigureStartPins`, as Microsoft's page for device management
+  shows it, did nothing on 29 Dec 2026. taskbar-pins.xml is valid against the
+  schemas inside StartTileData.dll. Windows applies a taskbar file with a newer
+  date again, so Set-PinPolicy copies it only when it changed.
+- Right-click menu: it has no setting for the order. Explorer.admx also has a
+  policy for it (DefaultContextMenuSettings), but that only sets defaults.
+- PowerToys: PowerToys.DSC.exe reads and writes its settings (tested on 0.103).
+  PowerToys.Settings.Cli.exe was not used: 0.103 needs PowerToys closed for it,
+  and the source on GitHub after that needs it running. A silent install as
+  admin leaves PowerToys without its sign-in task; `startup` in the settings
+  makes PowerToys create it.
 - Taskbar auto-hide is set with SHAppBarMessage (ABM_SETSTATE), as Settings
   does; it shows at once. Windows only writes it to byte 8 of
   StuckRects3\Settings later, so Setup sets that bit too, or restarting
@@ -92,7 +107,8 @@ PowerShell 5.1, console only, no GUI. Started with
 - Start-Process -Wait in Windows PowerShell also waits for every process the
   installer starts. Kept on purpose: uninstallers that restart themselves from
   %TEMP% need it. An installer that leaves a program running (a browser, say)
-  makes Setup wait until it closes.
+  makes Setup wait until it closes,
+  unless its entry in apps-install.psd1 has `OnlyInstaller`.
 - The spare log folder must stay private to the account (AppData\Local):
   -Restore trusts the logs for this account's own settings.
 - Friends' PCs have one account, an admin. The account check and the keep
