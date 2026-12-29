@@ -29,7 +29,8 @@ about the File Explorer add-ons. Until that is decided, they stay on.
 
 **Decision:** Terminal straight in the menu as the last option, no app extensions
 submenu and no "Customize". PowerRename and File Locksmith are in the menu too
-(the owner, 2026-12-29).
+(the owner, 2026-12-29). "Show more options" is off as well, as it was on the
+owner's PC that day.
 
 **Alternatives**
 - **Terminal, PowerRename and File Locksmith (chosen).**

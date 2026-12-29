@@ -243,7 +243,7 @@ does and where it comes from.
 - **Right-click menu**: Terminal, PowerRename and File Locksmith show straight in
   the menu. The submenu with app extensions, "Show more options" and "Customize"
   are gone, so other apps' entries do not show; turn one on in Settings >
-  Personalization > Context Menu.
+  Personalization > Context Menu. Shift + right-click opens the old menu.
 - **Dark mode** for Windows and apps.
 - **Typing**: no autocorrect or text suggestions.
 - **Edge**: no sidebar or Copilot, also on a work PC.
