@@ -118,8 +118,8 @@ Crush, TikTok, Netflix and the like) that Windows or the PC maker put there.
 Type the numbers of the ones to keep, on a friend's PC for example; Enter
 removes them all. Sponsored apps someone installed from the Store are not
 listed and stay. The sponsored tiles in Start are not apps, only links to the
-Store; yes to the question about the pins replaces them,
-otherwise unpin them by hand.
+Store. On Windows 11 24H2 or later, yes to the question about the pins replaces
+them; otherwise unpin them by hand.
 
 ## What Setup does
 
@@ -241,9 +241,9 @@ does and where it comes from.
 - **Explorer** opens on This PC, shows hidden files and the copy window's
   details, and shows no recent files or frequent folders.
 - **Right-click menu**: Terminal, PowerRename and File Locksmith show straight in
-  the menu. The submenu with app extensions and "Customize" are gone, so other
-  apps' entries do not show; turn one on in Settings > Personalization > Context
-  Menu.
+  the menu. The submenu with app extensions, "Show more options" and "Customize"
+  are gone, so other apps' entries do not show; turn one on in Settings >
+  Personalization > Context Menu.
 - **Dark mode** for Windows and apps.
 - **Typing**: no autocorrect or text suggestions.
 - **Edge**: no sidebar or Copilot, also on a work PC.
@@ -299,7 +299,8 @@ does and where it comes from.
   after a restart.
 - **Settings marked `MinBuild = 22000`** in the data files are skipped on
   Windows 10, with a log line: the ones that need Windows 11, and some that
-  showed no trace on a Windows 10 laptop. The pins are skipped the same way.
+  showed no trace on a Windows 10 laptop. The pins need
+  Windows 11 24H2 or later.
   A value without `MinBuild` is written on Windows 10 too, on the assumption
   that Windows 10 reads it.
 

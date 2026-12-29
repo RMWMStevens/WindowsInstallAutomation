@@ -772,7 +772,8 @@ function Set-PinPolicy {
     $shows = 'show after signing out and in'
     $copy = Join-Path $script:WorkDir (Split-Path $File -Leaf)
     $theirs = (Get-ItemProperty $script:PinKey -ErrorAction SilentlyContinue).$PathValue
-    if ($WorkPC -and $theirs -and $theirs -ne $copy) { return Add-Result $Step $Name Skipped "left alone, someone set $PathValue to '$theirs'" }
+    # A path into a WindowsInstallAutomation folder is Setup's own, also when Documents has moved since.
+    if ($WorkPC -and $theirs -and $theirs -notlike "*\WindowsInstallAutomation\$(Split-Path $File -Leaf)") { return Add-Result $Step $Name Skipped "left alone, someone set $PathValue to '$theirs'" }
     try {
         # Only when it differs: Windows applies a taskbar file with a newer date again.
         if (-not (Test-Path $copy) -or [IO.File]::ReadAllText($copy) -ne [IO.File]::ReadAllText($File)) {

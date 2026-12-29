@@ -36,4 +36,6 @@ submenu and no "Customize". PowerRename and File Locksmith are in the menu too
 - Also Image Resizer.
 - Only Terminal: the PowerToys tools then disappear from the menu.
 
-**Why:** not given. **Undo:** easy, in Settings > Personalization > Context Menu.
+**Why:** not given. **Undo:** easy, remove the right-click lines in
+`data/tweaks-personal.psd1`. A PC keeps what it has until you change it in
+Settings or run `-Restore`.

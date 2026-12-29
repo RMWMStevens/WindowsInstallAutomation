@@ -58,14 +58,19 @@
         @{ Name = 'Right-click menu: no Customize'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\ShowCustomizeMenu'
            Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: no "Show more options"'
+           Why  = 'Shift + right-click still opens the old menu.'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\ShowMore'
+           Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Right-click menu: Terminal'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.WindowsTerminal_8wekyb3d8bbwe'
            Value = 'Enabled'; Data = 1; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Right-click menu: PowerRename'
-           Why  = '(unchecked) Same kind of value as Terminal; so is File Locksmith.'
+           Why  = '(unchecked) Same kind of value as Terminal.'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.PowerToys.PowerRenameContextMenu_8wekyb3d8bbwe'
            Value = 'Enabled'; Data = 1; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Right-click menu: File Locksmith'
+           Why  = '(unchecked) Same kind of value as Terminal.'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.PowerToys.FileLocksmithContextMenu_8wekyb3d8bbwe'
            Value = 'Enabled'; Data = 1; Explorer = $true; MinBuild = 22000 }
         @{ Name = 'Right-click menu: no Notepad'
