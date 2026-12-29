@@ -2,7 +2,7 @@
   "applyOnce": true,
   "pinnedList": [
     { "packagedAppId": "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel" },
-    { "desktopAppLink": "%ALLUSERSPROFILE%\\Microsoft\\Windows\\Start Menu\\Programs\\Visual Studio Code\\Visual Studio Code.lnk" },
+    { "desktopAppLink": "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Visual Studio Code\\Visual Studio Code.lnk" },
     { "packagedAppId": "SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify" },
     { "packagedAppId": "38002AlexanderFrangos.TwinkleTray_m7qx9dzpwqaze!TwinkleTray" },
     { "desktopAppLink": "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\MakeMKV\\MakeMKV.lnk" },

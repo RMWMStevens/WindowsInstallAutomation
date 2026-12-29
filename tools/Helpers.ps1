@@ -50,6 +50,7 @@ logs\       one log per run. To put the settings back, paste this in PowerShell:
             & ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -Restore
             That needs these logs. It does not put removed apps back.
 black.png   the black background, if chosen.
+start-pins.json, taskbar-pins.xml   the pins, if chosen. Windows reads them at sign-in.
 '@
 }
 
@@ -162,7 +163,7 @@ function Get-LastAnswers {
 function Format-Answers {
     param([Parameter(Mandatory)]$Answers)
     $labels = [ordered]@{ WorkPC = 'work PC'; Tweaks = 'tweaks'; Privacy = 'privacy'; PrivacyStrict = 'strict privacy'
-        UpdateApps = 'update apps'; RemoveXbox = 'remove Xbox'; Personal = 'personal'; StartPins = 'Start pins'; Cleanup = 'clean-up' }
+        UpdateApps = 'update apps'; RemoveXbox = 'remove Xbox'; Personal = 'personal'; StartPins = 'Start and taskbar pins'; Cleanup = 'clean-up' }
     $parts = @(foreach ($key in $labels.Keys) {
             if ($null -ne $Answers.$key) { "$($labels[$key]) $(if ($Answers.$key) { 'yes' } else { 'no' })" }
         })
@@ -501,6 +502,7 @@ function Initialize-Winget {
 function Test-AppInstalled {
     param([Parameter(Mandatory)][hashtable]$App)
     if ($App.Url) { return [bool](Get-InstalledProgram $App.Detect) }
+    if ($App.Run) { return Test-Path (Join-Path $script:UserBin $App.Exe) }
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { return $false }
     $source = if ($App.Source) { $App.Source } else { 'winget' }
     $listed = & winget list --id $App.Id --exact --source $source --accept-source-agreements 2>$null
@@ -569,34 +571,78 @@ function Update-Apps {
 }
 
 # For an app winget cannot install reliably. Refused unless validly signed by
-# $Signer. Left alone when anything matching $Detect is installed.
+# $Signer. Left alone when anything matching $Detect is installed. OnlyInstaller:
+# do not wait for programs the installer starts.
 function Install-FromUrl {
     param(
         [Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Url, [Parameter(Mandatory)][string]$Signer,
-        [Parameter(Mandatory)][string[]]$Detect, [string]$Arguments
+        [Parameter(Mandatory)][string[]]$Detect, [string]$Arguments, [switch]$OnlyInstaller
     )
     if ($found = @(Get-InstalledProgram $Detect)) { return Add-Result apps $Name AlreadySet "already installed: $($found[0].DisplayName)" }
     if ($WhatIfPreference) { return Add-Result apps $Name WhatIf 'would download and install' }
 
     $file = Join-Path $env:TEMP ([IO.Path]::GetFileName(([uri]$Url).AbsolutePath))
     try {
-        Write-Log "${Name}: downloading $Url"
         $ProgressPreference = 'SilentlyContinue'   # the progress bar slows downloads down
-        Invoke-WebRequest -Uri $Url -OutFile $file -UseBasicParsing -ErrorAction Stop
-        $sig = Get-AuthenticodeSignature -FilePath $file
-        $subject = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { 'unsigned' }
-        if ($sig.Status -ne 'Valid' -or $subject -notmatch "(^|, )O=$([regex]::Escape($Signer))(,|$)") {
-            throw "signature check failed: $($sig.Status), $subject"
+        # Twice: STACK's server sometimes breaks off halfway, which leaves an unsigned file.
+        foreach ($try in 1, 2) {
+            Write-Log "${Name}: downloading $Url"
+            try {
+                Invoke-WebRequest -Uri $Url -OutFile $file -UseBasicParsing -ErrorAction Stop
+                $sig = Get-AuthenticodeSignature -FilePath $file
+                $subject = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { 'unsigned' }
+                if ($sig.Status -ne 'Valid' -or $subject -notmatch "(^|, )O=$([regex]::Escape($Signer))(,|$)") {
+                    throw "signature check failed: $($sig.Status), $subject"
+                }
+                break
+            }
+            catch { if ($try -eq 2) { throw } }
         }
         Write-Log "${Name}: installing..."
-        $proc = @{ FilePath = $file; Wait = $true; PassThru = $true; ErrorAction = 'Stop' }
+        $proc = @{ FilePath = $file; Wait = -not $OnlyInstaller; PassThru = $true; ErrorAction = 'Stop' }
         if ($Arguments) { $proc.ArgumentList = $Arguments }
-        $exit = (Start-Process @proc).ExitCode
+        $p = Start-Process @proc
+        $null = $p.Handle   # without this, ExitCode stays empty
+        $p.WaitForExit()
+        $exit = $p.ExitCode
         if ($exit -ne 0) { throw "installer exit $exit" }
         Add-Result apps $Name Changed 'installed'
     }
     catch { Add-Result apps $Name Failed $_.Exception.Message }
     finally { Remove-Item $file -Force -ErrorAction SilentlyContinue }
+}
+
+# For an app with an install command of its own. It runs in a separate
+# PowerShell, because such a script can end the one it runs in. These programs
+# land in .local\bin, which nothing puts on the PATH.
+$script:UserBin = Join-Path $env:USERPROFILE '.local\bin'
+function Install-FromCommand {
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Run, [Parameter(Mandatory)][string]$Exe)
+    $file = Join-Path $script:UserBin $Exe
+    $there = Test-Path $file
+    if ($WhatIfPreference) {
+        if ($there) { return Add-Result apps $Name AlreadySet 'already installed' }
+        return Add-Result apps $Name WhatIf "would run: $Run"
+    }
+    try {
+        if (-not $there) {
+            Write-Log "${Name}: installing..."
+            # A tool winget just installed is on the PATH of new sign-ins only.
+            $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+            $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $Run 2>&1 | Out-String
+            $exit = $LASTEXITCODE
+            if ($script:LogPath) { $out | Add-Content $script:LogPath -Encoding UTF8 }
+            if ($exit -ne 0 -or -not (Test-Path $file)) { throw "its installer failed, exit $exit (see the log)" }
+        }
+        # Read and written unexpanded, so entries like %USERPROFILE%\... stay as they are.
+        $path = "$((Get-Item HKCU:\Environment).GetValue('Path', '', 'DoNotExpandEnvironmentNames'))"
+        if ($script:UserBin -notin ([Environment]::ExpandEnvironmentVariables($path) -split ';').TrimEnd('\')) {
+            New-ItemProperty HKCU:\Environment -Name Path -Value "$($path.TrimEnd(';'));$script:UserBin".TrimStart(';') -PropertyType ExpandString -Force -ErrorAction Stop | Out-Null
+            Write-Log "$script:UserBin added to your PATH, for terminals opened after the next sign-in"
+        }
+        if ($there) { Add-Result apps $Name AlreadySet 'already installed' } else { Add-Result apps $Name Changed 'installed' }
+    }
+    catch { Add-Result apps $Name Failed $_.Exception.Message }
 }
 
 
@@ -711,6 +757,68 @@ function Set-TaskbarAutoHide {
 }
 
 
+# My pins, through a policy: a switch (1) and the path of a file, both named in
+# Windows' StartMenu.admx. Windows reads the file at sign-in, so it gets a copy in
+# the log folder: Setup may run from a temp folder. applyOnce (Start) and
+# PinGeneration (taskbar) in the files: applied once, after that they are yours.
+function Set-PinPolicy {
+    param(
+        [Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$File, [Parameter(Mandatory)][string]$Switch,
+        [Parameter(Mandatory)][string]$PathValue, [Parameter(Mandatory)][string]$Step
+    )
+    $copy = Join-Path $script:WorkDir (Split-Path $File -Leaf)
+    try {
+        # Only when it differs: Windows applies a taskbar file with a newer date again.
+        if (-not $WhatIfPreference -and (-not (Test-Path $copy) -or (Get-FileHash $copy).Hash -ne (Get-FileHash $File).Hash)) {
+            Copy-Item $File $copy -Force -ErrorAction Stop
+            (Get-Item $copy).LastWriteTime = Get-Date
+        }
+    }
+    catch { return Add-Result $Step $Name Failed $_.Exception.Message }
+    $null = Set-RegValue -Key $script:PinKey -Value $PathValue -Data $copy -Type ExpandString -Label "$Name, file" -Step $Step
+    $null = Set-RegValue -Key $script:PinKey -Value $Switch -Data 1 -Label "$Name (show after signing out and in)" -Step $Step
+}
+
+# Leaves only the PowerToys tools in $On on, and lets PowerToys start at sign-in:
+# Color Picker only works while it runs. Through PowerToys.DSC.exe, which writes
+# PowerToys' settings file. PowerToys reads that when it starts, so it restarts.
+function Set-PowerToys {
+    param([Parameter(Mandatory)][string[]]$On, [Parameter(Mandatory)][string]$Step)
+    $name = 'PowerToys tools'
+    $dir = @(Get-InstalledProgram 'PowerToys*' | Where-Object InstallLocation)[0].InstallLocation
+    if (-not $dir) { return Add-Result $Step $name AlreadySet 'PowerToys is not on this PC' }
+    $dsc = Join-Path $dir 'PowerToys.DSC.exe'
+    $read = {
+        $out = & $dsc get --resource settings --module App
+        if ($LASTEXITCODE -ne 0 -or -not $out) { throw "PowerToys.DSC.exe get: exit $LASTEXITCODE" }
+        ($out | ConvertFrom-Json).settings
+    }
+    try {
+        if (-not (Test-Path $dsc)) { throw "$dsc is missing: update PowerToys and run Setup again" }
+        $settings = & $read
+        $tools = @($settings.enabled.PSObject.Properties)
+        $unknown = @($On | Where-Object { $_ -notin $tools.Name })
+        if ($unknown) { throw "PowerToys has no tool called $($unknown -join ', '): check PowerToysOn in tweaks-personal.psd1" }
+        $wrong = @($tools | Where-Object { $_.Value -ne ($_.Name -in $On) })
+        if (-not $wrong -and $settings.startup) { return Add-Result $Step $name AlreadySet "already only $($On -join ', ')" }
+        if ($WhatIfPreference) { return Add-Result $Step $name WhatIf "would leave only $($On -join ', ') on" }
+
+        foreach ($tool in $wrong) { $tool.Value = $tool.Name -in $On }
+        $settings.startup = $true
+        # Windows PowerShell does not escape quotes for a program, and then splits at spaces.
+        $json = (ConvertTo-Json @{ settings = $settings } -Compress -Depth 10) -replace '(\\*)"', '$1$1\"' -replace ' ', '\u0020'
+        $session = (Get-Process -Id $PID).SessionId
+        Get-Process PowerToys* -ErrorAction SilentlyContinue | Where-Object SessionId -eq $session | Stop-Process -Force -ErrorAction SilentlyContinue
+        $null = & $dsc set --resource settings --module App --input $json
+        $after = & $read
+        # As its installer starts it: without admin rights.
+        Start-Process (Join-Path $dir 'PowerToys.exe') -ArgumentList '--dont-elevate' -ErrorAction Stop
+        if (-not $after.startup -or ($after.enabled.PSObject.Properties | Where-Object { $_.Value -ne ($_.Name -in $On) })) { throw 'PowerToys did not take the settings' }
+        Add-Result $Step $name Changed "only $($On -join ', ') on"
+    }
+    catch { Add-Result $Step $name Failed $_.Exception.Message }
+}
+
 # The account lockout threshold from `net accounts`. 0 prints as a word
 # ("Never"), so anything that is not a number is 0. The lines come in a fixed
 # order, so the labels (which Windows translates) are not read.
@@ -792,10 +900,11 @@ function Set-DesktopPicture {
     if (-not [WIA.Native]::SystemParametersInfo(0x14, 0, "$Path", 3)) { throw 'Windows refused the desktop background' }
 }
 
-# A policy Setup sets outside the data files. -Restore puts back policies and
+# Policies Setup sets outside the data files. -Restore puts back policies and
 # values for the whole PC only when they are here or in the data files (the
 # lockout threshold has its own check in Set-LockoutThreshold).
-$script:OwnValues = @('HKCU:\Software\Policies\Microsoft\Windows\Explorer|ConfigureStartPins')
+$script:PinKey = 'HKCU:\Software\Policies\Microsoft\Windows\Explorer'
+$script:OwnValues = @('ConfigureStartPins', 'ConfigureStartPinsJSON', 'LockedStartLayout', 'StartLayoutFile' | ForEach-Object { "$script:PinKey|$_" })
 
 # Black on the desktop and the lock screen, so also on the sign-in screen.
 # Changeable in Settings afterwards.

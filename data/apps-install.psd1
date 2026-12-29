@@ -10,6 +10,9 @@
     #   SameMajor  $true: "Update apps" keeps it on its major version, with a winget pin
     #   Detect     its name in Settings > Apps, wildcards ok (for Url and SameMajor)
     #   Url, Signer, Args: a direct download, for apps winget cannot install reliably
+    #   OnlyInstaller  $true: the installer may start the app; do not wait until that closes
+    #   Run, Exe   the maker's own install command, and the program it puts in
+    #              %USERPROFILE%\.local\bin. Needs: a winget ID to install first
     Apps = @(
         @{ Group = 'Core'; Name = '7-Zip';          Id = '7zip.7zip' }
         @{ Group = 'Core'; Name = 'Everything';     Id = 'voidtools.Everything' }
@@ -39,7 +42,10 @@
 
         @{ Group = 'Personal'; Name = 'Quick Share';               Id = 'Google.QuickShare' }
         @{ Group = 'Personal'; Name = 'Firefox Developer Edition'; Id = 'Mozilla.Firefox.DeveloperEdition' }
-        @{ Group = 'Personal'; Name = 'TransIP STACK';             Id = 'TransIP.STACK' }
+        # winget has STACK 2.8.2 from 2021, and its download link is dead.
+        @{ Group = 'Personal'; Name = 'TransIP STACK'
+           Url    = 'https://filehosting-client.transip.nl/packages/stack-windows-latest.exe'
+           Signer = 'TransIP B.V.'; Args = '/S'; Detect = 'STACK'; OnlyInstaller = $true }
         @{ Group = 'Personal'; Name = 'Notion';                    Id = 'Notion.Notion' }
 
         @{ Group = 'Dev'; Name = 'Git';             Id = 'Git.Git' }
@@ -47,6 +53,10 @@
         @{ Group = 'Dev'; Name = 'VS Code';         Id = 'Microsoft.VisualStudioCode' }
         @{ Group = 'Dev'; Name = 'Node.js LTS';     Id = 'OpenJS.NodeJS.LTS'; SameMajor = $true; Detect = 'Node.js' }
         @{ Group = 'Dev'; Name = 'Postman';         Id = 'Postman.Postman' }
+        # winget's Claude Code does not update itself, this one does.
+        @{ Group = 'Dev'; Name = 'Claude Code';     Run = 'irm https://claude.ai/install.ps1 | iex'; Exe = 'claude.exe' }
+        # winget's Mistral Vibe is far behind. uv is the Python tool its makers install it with.
+        @{ Group = 'Dev'; Name = 'Mistral Vibe';    Run = 'uv tool install --python 3.14 mistral-vibe'; Exe = 'vibe.exe'; Needs = 'astral-sh.uv' }
         # The Visual Studio Installer offers its updates; through winget they fail.
         @{ Group = 'Dev'; Name = 'Visual Studio Community 2026'; Id = 'Microsoft.VisualStudio.Community'; NoUpdate = $true
            Note = 'Large download. Installs without workloads: add them in the Visual Studio Installer. Sign in with a Microsoft account within 30 days, or it locks until you do.' }

@@ -25,3 +25,4 @@ When a record replaces an older one, both get a line that links to the other.
 |---|---|
 | [20261223-app-logo.md](20261223-app-logo.md) | The logo, and where the README shows it |
 | [20261225-short-link.md](20261225-short-link.md) | The short link that runs the script |
+| [20261229-powertoys-and-pins.md](20261229-powertoys-and-pins.md) | Which PowerToys tools stay on, and what happens to Windows' own pins |
