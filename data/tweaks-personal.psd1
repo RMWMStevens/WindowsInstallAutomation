@@ -50,6 +50,28 @@
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\OperationStatusManager'
            Value = 'EnthusiastMode'; Data = 1 }
 
+        # --- right-click menu (Settings > Personalization > Context Menu, since October 2026) ---
+        @{ Name = 'Right-click menu: no app extensions submenu'
+           Why  = 'Only the apps turned on below then show, straight in the menu.'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\ShowExtensions'
+           Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: no Customize'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\ShowCustomizeMenu'
+           Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: Terminal'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.WindowsTerminal_8wekyb3d8bbwe'
+           Value = 'Enabled'; Data = 1; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: PowerRename'
+           Why  = '(unchecked) Same kind of value as Terminal; so is File Locksmith.'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.PowerToys.PowerRenameContextMenu_8wekyb3d8bbwe'
+           Value = 'Enabled'; Data = 1; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: File Locksmith'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.PowerToys.FileLocksmithContextMenu_8wekyb3d8bbwe'
+           Value = 'Enabled'; Data = 1; Explorer = $true; MinBuild = 22000 }
+        @{ Name = 'Right-click menu: no Notepad'
+           Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.WindowsNotepad_8wekyb3d8bbwe'
+           Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
+
         # --- look ---
         @{ Name = 'Dark mode for apps'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
@@ -102,5 +124,5 @@
     # The PowerToys tools that stay on; Setup turns every other one off, new ones
     # too. Names as in %LOCALAPPDATA%\Microsoft\PowerToys\settings.json. Only Color
     # Picker needs PowerToys running; the others are in Explorer's menus and previews.
-    PowerToysOn = 'PowerRename', 'ColorPicker', 'File Explorer Preview', 'File Locksmith', 'Image Resizer'
+    PowerToysOn = 'PowerRename', 'ColorPicker', 'File Explorer Preview', 'File Locksmith'
 }

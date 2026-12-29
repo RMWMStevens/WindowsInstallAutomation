@@ -240,13 +240,17 @@ does and where it comes from.
   Alt+Tab shows windows, not browser tabs.
 - **Explorer** opens on This PC, shows hidden files and the copy window's
   details, and shows no recent files or frequent folders.
+- **Right-click menu**: Terminal, PowerRename and File Locksmith show straight in
+  the menu. The submenu with app extensions and "Customize" are gone, so other
+  apps' entries do not show; turn one on in Settings > Personalization > Context
+  Menu.
 - **Dark mode** for Windows and apps.
 - **Typing**: no autocorrect or text suggestions.
 - **Edge**: no sidebar or Copilot, also on a work PC.
 - **Misc**: clipboard history (Win+V); a sleeping laptop on battery drops
   Wi-Fi, so mail and messages arrive once it wakes.
 - **PowerToys**, when it is on the PC: only PowerRename, Color Picker, the File
-  Explorer add-ons, File Locksmith and Image Resizer stay on (`PowerToysOn` in
+  Explorer add-ons and File Locksmith stay on (`PowerToysOn` in
   the file), and it starts at sign-in, which Color Picker needs.
 - **No account lockout**, outside the file: sets the account lockout threshold
   to 0, so Windows never locks an account after wrong passwords. Without it, a

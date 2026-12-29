@@ -92,6 +92,8 @@ PowerShell 5.1, console only, no GUI. Started with
   shows it, did nothing on 29 Dec 2026. taskbar-pins.xml is valid against the
   schemas inside StartTileData.dll. Windows applies a taskbar file with a newer
   date again, so Set-PinPolicy copies it only when it changed.
+- Right-click menu: it has no setting for the order. Explorer.admx also has a
+  policy for it (DefaultContextMenuSettings), but that only sets defaults.
 - PowerToys: PowerToys.DSC.exe reads and writes its settings (tested on 0.103).
   PowerToys.Settings.Cli.exe was not used: 0.103 needs PowerToys closed for it,
   and the source on GitHub after that needs it running. A silent install as

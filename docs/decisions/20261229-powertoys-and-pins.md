@@ -1,15 +1,18 @@
-# PowerToys and pins
+# PowerToys, pins and the right-click menu
 
-Source: the owner's notes after a reinstall, 2026-12-29. Only the owner's
+Source: the owner's notes and answers after a reinstall, 2026-12-29. Only the owner's
 decisions are here.
 
 ## 1. Which PowerToys tools stay on?
 
-**Decision:** everything off, except the rename tool and Color Picker (the
-owner, 2026-12-29). They were not sure about the File Explorer add-ons, File
-Locksmith and Image Resizer. Until they decide, those three stay on.
+**Decision:** PowerRename, Color Picker and File Locksmith stay on, everything
+else goes off, Image Resizer too (the owner, 2026-12-29). The owner was not sure
+about the File Explorer add-ons. Until that is decided, they stay on.
 
-**Alternatives:** not recorded, to fill in with the owner.
+**Alternatives**
+- **PowerRename, Color Picker and File Locksmith (chosen).**
+- Also Image Resizer.
+- Without File Locksmith.
 
 **Why:** not given. **Undo:** easy, one line in `data/tweaks-personal.psd1`.
 
@@ -21,3 +24,16 @@ Locksmith and Image Resizer. Until they decide, those three stay on.
 **Alternatives:** not recorded, to fill in with the owner.
 
 **Why:** not given. **Undo:** easy, answer no to the question about the pins.
+
+## 3. What does the right-click menu show?
+
+**Decision:** Terminal straight in the menu as the last option, no app extensions
+submenu and no "Customize". PowerRename and File Locksmith are in the menu too
+(the owner, 2026-12-29).
+
+**Alternatives**
+- **Terminal, PowerRename and File Locksmith (chosen).**
+- Also Image Resizer.
+- Only Terminal: the PowerToys tools then disappear from the menu.
+
+**Why:** not given. **Undo:** easy, in Settings > Personalization > Context Menu.
