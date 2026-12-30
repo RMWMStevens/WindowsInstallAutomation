@@ -85,7 +85,7 @@
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
            Value = 'SystemUsesLightTheme'; Data = 0; Explorer = $true }
 
-        @{ Name = 'Animations on, also on websites'
+        @{ Name = 'Animations inside windows and on websites'
            Why  = 'Performance Options: "Animate controls and elements inside windows". With it off, browsers ask websites for less motion.'
            Animations = $true }
 

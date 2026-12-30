@@ -761,8 +761,8 @@ function Set-TaskbarAutoHide {
 }
 
 # "Animate controls and elements inside windows", on or off, through the call
-# Windows documents for it (SystemParametersInfo). It shows at once, also in open
-# browsers. Windows keeps it as one bit of UserPreferencesMask, next to other
+# Windows documents for it (SystemParametersInfo), which also tells open apps, such
+# as browsers. Windows keeps it as one bit of UserPreferencesMask, next to other
 # settings, so -Restore turns only this one off again.
 $script:PreferenceKey = 'HKCU:\Control Panel\Desktop'
 function Set-Animations {
