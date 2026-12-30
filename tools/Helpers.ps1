@@ -712,6 +712,7 @@ function Set-RegList {
         }
         if ($WorkPC -and $t.NotOnWork) { Add-Result $Step $t.Name Skipped 'left alone, this is a work PC'; continue }
         if ($t.TaskbarAutoHide) { Set-TaskbarAutoHide -Name $t.Name -Step $Step; continue }
+        if ($t.Animations) { Set-Animations -Name $t.Name -Step $Step; continue }
         # Never create the key of a service this PC does not have.
         if ($t.IfPresent -and -not (Test-Path -LiteralPath $t.Key)) { Add-Result $Step $t.Name AlreadySet 'not on this PC'; continue }
         $type = if ($t.Type) { $t.Type } else { 'DWord' }
@@ -757,6 +758,28 @@ function Set-TaskbarAutoHide {
         Add-Result $Step $Name Changed "turned $word"
     }
     catch { Add-Result $Step $Name Failed "$($_.Exception.Message)" }
+}
+
+# "Animate controls and elements inside windows", on or off, through the call
+# Windows documents for it (SystemParametersInfo), which also tells open apps, such
+# as browsers. Windows keeps it as one bit of UserPreferencesMask, next to other
+# settings, so -Restore turns only this one off again.
+$script:PreferenceKey = 'HKCU:\Control Panel\Desktop'
+function Set-Animations {
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Step, [bool]$On = $true)
+    $word = if ($On) { 'on' } else { 'off' }
+    try {
+        Add-NativeType
+        # SPI_GETCLIENTAREAANIMATION is 0x1042, SPI_SETCLIENTAREAANIMATION 0x1043; 3 saves it and tells open apps.
+        $now = 0
+        if (-not [WIA.Native]::GetSystemParameter(0x1042, 0, [ref]$now, 0)) { throw 'Windows did not say whether animations are on' }
+        if ([bool]$now -eq $On) { return Add-Result $Step $Name AlreadySet "already $word" }
+        if ($WhatIfPreference) { return Add-Result $Step $Name WhatIf "would turn them $word" }
+        Save-Undo -Key $script:PreferenceKey -Value 'UserPreferencesMask' -Label $Name
+        if (-not [WIA.Native]::SetSystemParameter(0x1043, 0, [IntPtr][int]$On, 3)) { throw "Windows did not turn them $word" }
+        Add-Result $Step $Name Changed "turned $word"
+    }
+    catch { Add-Result $Step $Name Failed $_.Exception.Message }
 }
 
 
@@ -882,6 +905,10 @@ function Add-NativeType {
     Add-Type -Namespace WIA -Name Native -MemberDefinition @'
 [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
 public static extern bool SystemParametersInfo(int action, int param, string value, int flags);
+[DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
+public static extern bool GetSystemParameter(int action, int param, ref int value, int flags);
+[DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
+public static extern bool SetSystemParameter(int action, int param, IntPtr value, int flags);
 [DllImport("user32.dll", SetLastError = true)]
 public static extern bool SetSysColors(int count, int[] elements, int[] colors);
 [DllImport("kernel32.dll")]
@@ -1082,6 +1109,10 @@ function Restore-Settings {
             $u = $run.Undo[$i]
             if ($u.Key -eq $script:StuckRects) {
                 Set-TaskbarAutoHide -Name $u.Label -Step restore -On ($u.Existed -and @($u.Data).Count -gt 8 -and [bool](@($u.Data)[8] -band 1))
+                continue
+            }
+            if ($u.Key -eq $script:PreferenceKey -and $u.Value -eq 'UserPreferencesMask') {
+                Set-Animations -Name $u.Label -Step restore -On $false   # Setup only ever turns them on
                 continue
             }
             if ($u.Key -eq $script:LockoutUndoKey) {
