@@ -245,6 +245,8 @@ does and where it comes from.
   are gone, so other apps' entries do not show; turn one on in Settings >
   Personalization > Context Menu. Shift + right-click opens the old menu.
 - **Dark mode** for Windows and apps.
+- **Animations** on. With them off, browsers ask websites for less motion, so
+  animations on websites may not play.
 - **Typing**: no autocorrect or text suggestions.
 - **Edge**: no sidebar or Copilot, also on a work PC.
 - **Misc**: clipboard history (Win+V); a sleeping laptop on battery drops

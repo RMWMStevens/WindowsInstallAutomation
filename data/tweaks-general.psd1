@@ -15,6 +15,7 @@
     #              skipped with a log line on older builds
     #   TaskbarAutoHide  $true: "Automatically hide the taskbar", set the way
     #              Settings does it; no Key, Value or Data
+    #   Animations $true: turns Windows' animations on; no Key, Value or Data
     #   Why        what it does and where it comes from, where the name is not
     #              enough. (policy): documented by Microsoft; Windows Home ignores
     #              some. (unchecked): not confirmed on my own PC yet. (not
