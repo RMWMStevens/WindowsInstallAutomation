@@ -533,12 +533,16 @@ function Add-WingetResult {
 }
 
 function Install-WingetApp {
-    param([Parameter(Mandatory)][string]$Id, [Parameter(Mandatory)][string]$Name, [string]$Source = 'winget')
+    param([Parameter(Mandatory)][string]$Id, [Parameter(Mandatory)][string]$Name, [string]$Source = 'winget',
+        [string]$Scope, [string]$Custom)
     if (Test-AppInstalled @{ Id = $Id; Source = $Source }) { return Add-Result apps $Name AlreadySet 'already installed' }
     if ($WhatIfPreference) { return Add-Result apps $Name WhatIf 'would install' }
 
     Write-Log "${Name}: installing..."
-    $out = & winget install --id $Id --exact --silent --source $Source `
+    $extra = @(
+        if ($Scope) { '--scope', $Scope }
+        if ($Custom) { '--custom', $Custom })
+    $out = & winget install --id $Id --exact --silent --source $Source @extra `
         --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-String
     if ($script:LogPath) { $out | Add-Content $script:LogPath -Encoding UTF8 -WhatIf:$false }
     Add-WingetResult $Name $LASTEXITCODE 'installed'
