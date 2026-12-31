@@ -4,7 +4,8 @@
     #   Source     'msstore' for Store apps. Use it too when you already have the Store
     #              version: winget sees the two versions as different apps.
     #   Scope      winget's --scope: 'machine' installs for all users
-    #   Custom     extra arguments for the installer, on top of winget's own
+    #   Custom     extra arguments for the installer, on top of winget's own.
+    #              Scope and Custom are for the install, "Update apps" passes neither
     #   Ask        $true: needs a licence, one more question and installed last
     #   NotOnWork  $true: never installed on a work PC, IT does that
     #   Note       shown when it is picked
