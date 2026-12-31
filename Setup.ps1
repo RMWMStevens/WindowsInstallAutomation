@@ -220,7 +220,7 @@ try {
             if ($app.Needs -and $haveWinget) { Install-WingetApp -Id $app.Needs -Name "$($app.Needs) (for $($app.Name))" }
             Install-FromCommand -Name $app.Name -Run $app.Run -Exe $app.Exe
         }
-        elseif ($haveWinget) { Install-WingetApp -Id $app.Id -Name $app.Name -Source $(if ($app.Source) { $app.Source } else { 'winget' }) }
+        elseif ($haveWinget) { Install-WingetApp -Id $app.Id -Name $app.Name -Source $(if ($app.Source) { $app.Source } else { 'winget' }) -Scope $app.Scope -Custom $app.Custom }
     }
     if (-not $chosen) { Write-Log 'Nothing picked.' }
 

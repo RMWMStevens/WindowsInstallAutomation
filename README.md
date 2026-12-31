@@ -470,6 +470,9 @@ pins an app again after you unpin it.
   and land in `%USERPROFILE%\.local\bin`, which Setup adds to your `PATH`. Vibe
   also brings uv (through winget), which fetches the Python it needs. Sign in to
   both yourself: run `claude` and `vibe`.
+- **Python 3.15** is python.org's classic installer, for all users: run `python`.
+  Setup adds no `py` command and does not link `.py` files to Python. A PC that
+  already has Python 3.15 keeps it as it is. Updates stay on 3.15.
 - **Removed Store apps can be reinstalled** from the Store at any time.
 - **Logs** go to `Documents\WindowsInstallAutomation\logs`, one per run,
   wherever Setup ran from. They are in the Documents of the account that

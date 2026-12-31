@@ -3,6 +3,9 @@
     #   Id         winget ID (winget search "<name>"). Check them all: tools\Test-AppIds.ps1
     #   Source     'msstore' for Store apps. Use it too when you already have the Store
     #              version: winget sees the two versions as different apps.
+    #   Scope      winget's --scope: 'machine' installs for all users
+    #   Custom     extra arguments for the installer, on top of winget's own.
+    #              Scope and Custom are for the install, "Update apps" passes neither
     #   Ask        $true: needs a licence, one more question and installed last
     #   NotOnWork  $true: never installed on a work PC, IT does that
     #   Note       shown when it is picked
@@ -53,6 +56,9 @@
         @{ Group = 'Dev'; Name = 'VS Code';         Id = 'Microsoft.VisualStudioCode' }
         @{ Group = 'Dev'; Name = 'Node.js LTS';     Id = 'OpenJS.NodeJS.LTS'; SameMajor = $true; Detect = 'Node.js' }
         @{ Group = 'Dev'; Name = 'Postman';         Id = 'Postman.Postman' }
+        # python.org's classic installer, for all users so python is on the system
+        # PATH, without the py command. Python 3.16 will not have this installer.
+        @{ Group = 'Dev'; Name = 'Python 3.15';     Id = 'Python.Python.3.15'; Scope = 'machine'; Custom = 'Include_launcher=0' }
         # winget's Claude Code does not update itself, this one does.
         @{ Group = 'Dev'; Name = 'Claude Code';     Run = 'irm https://claude.ai/install.ps1 | iex'; Exe = 'claude.exe' }
         # winget's Mistral Vibe is far behind. uv is the Python tool its makers
