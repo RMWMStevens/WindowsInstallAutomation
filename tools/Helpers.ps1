@@ -298,9 +298,10 @@ function Get-ProvisionedApp {
 # Installed for an account. With admin, Windows also lists copies only waiting
 # for new accounts; those do not count.
 function Get-InstalledStoreApp {
-    param([Parameter(Mandatory)][string]$Package)
+    param([Parameter(Mandatory)][string]$Package, [switch]$Strict)
     $admin = Test-IsAdmin
-    @(Get-AppxPackage -AllUsers:$admin -Name $Package -ErrorAction SilentlyContinue |
+    $onError = if ($Strict) { 'Stop' } else { 'SilentlyContinue' }
+    @(Get-AppxPackage -AllUsers:$admin -Name $Package -ErrorAction $onError |
         Where-Object { -not $admin -or ($_.PackageUserInformation | Where-Object { "$($_.InstallState)" -eq 'Installed' }) })
 }
 
@@ -320,16 +321,34 @@ function Remove-StoreApp {
 
     $what = @($(if ($installed) { 'installed' }), $(if ($provisioned) { 'copy for new users' }) | Where-Object { $_ }) -join ' + '
     if ($WhatIfPreference) { return Add-Result remove $Name WhatIf "would remove ($what)" }
-    try {
-        # Windows' copy first, so a feature update does not bring it back.
-        if ($provisioned) {
+    $errors = @()
+    # Windows' copy first, so a feature update does not bring it back.
+    if ($provisioned) {
+        try {
             $provisioned | Remove-AppxProvisionedPackage -Online -ErrorAction Stop | Out-Null
             $script:Provisioned = @($script:Provisioned | Where-Object { $_.PackageName -notin $provisioned.PackageName })
         }
-        if ($installed) { $installed | Remove-AppxPackage -AllUsers -ErrorAction Stop }
-        Add-Result remove $Name Changed "removed ($what)"
+        catch { $errors += "copy for new users: $($_.Exception.Message.Trim())" }
     }
-    catch { Add-Result remove $Name Failed $_.Exception.Message }
+    if ($installed) {
+        try {
+            # For all users, Windows wants the bundle of an app that has one.
+            $bundles = @(Get-AppxPackage -AllUsers -PackageTypeFilter Bundle -Name $Package -ErrorAction Stop)
+            $bundles + @($installed | Where-Object { $_.Name -notin $bundles.Name }) |
+                Remove-AppxPackage -AllUsers -ErrorAction Stop
+        }
+        catch { $errors += "installed app: $($_.Exception.Message.Trim())" }
+    }
+    if (-not $errors) { return Add-Result remove $Name Changed "removed ($what)" }
+
+    # Windows can report an error for an app that is gone, so ask again.
+    try {
+        $script:Provisioned = @(Get-AppxProvisionedPackage -Online -ErrorAction Stop)
+        $left = @($script:Provisioned | Where-Object { $_.DisplayName -like $Package }) + @(Get-InstalledStoreApp $Package -Strict)
+    }
+    catch { $left = 'unknown' }
+    if ($left) { Add-Result remove $Name Failed ($errors -join '; ') }
+    else { Add-Result remove $Name Changed "removed ($what), though Windows reported $($errors -join '; ')" }
 }
 
 # The entries of apps-remove.psd1's Remove and Sponsored lists that are on this
