@@ -244,6 +244,10 @@ does and where it comes from.
   the menu. The submenu with app extensions, "Show more options" and "Customize"
   are gone, so other apps' entries do not show; turn one on in Settings >
   Personalization > Context Menu. Shift + right-click opens the old menu.
+- **Windows Terminal** opens new windows with the top left corner a fifth of the
+  screen's width and height in, or in the middle on a screen under 1920 x 1080
+  after scaling. A position or "center on launch" already in its settings stays.
+  Skipped when Terminal is not there or was never opened.
 - **Dark mode** for Windows and apps.
 - **Animations inside windows** on. With them off, browsers ask websites for
   less motion, so animations on websites may not play.
@@ -371,8 +375,8 @@ Not put back:
   Windows Features.
 - Installed apps. Uninstall them in Settings > Apps if you want.
 - The PC's name and the lock screen picture. Change them in Settings.
-- The Start and taskbar pins, and which PowerToys tools are on. Change them
-  there.
+- The Start and taskbar pins, which PowerToys tools are on, and where Terminal
+  opens. Change them there.
 - System Protection, the winget pin on Node.js, and `%USERPROFILE%\.local\bin` in
   your `PATH`.
 - Runs from before `-Restore` existed (November 2026), which did not write
@@ -396,7 +400,7 @@ data\apps-install.psd1      the apps you can choose from
 data\apps-remove.psd1       what gets removed, every run
 data\apps-office.xml        how Microsoft 365 is installed (Word, Excel, PowerPoint)
 data\tweaks-general.psd1    general tweaks against ads and nags, and speed-ups, fine on any PC
-data\tweaks-personal.psd1   my own taste: taskbar, Explorer, dark mode, typing, PowerToys
+data\tweaks-personal.psd1   my own taste: taskbar, Explorer, Terminal, dark mode, typing, PowerToys
 data\privacy-general.psd1   privacy on every PC: ads, typing and speech data, activity history, AI
 data\privacy-strict.psd1    stricter privacy, if wanted: diagnostics, error reports, Office online
 data\start-pins.json        my personal Start pins

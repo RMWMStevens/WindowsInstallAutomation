@@ -28,3 +28,4 @@ When a record replaces an older one, both get a line that links to the other.
 | [20261229-powertoys-and-pins.md](20261229-powertoys-and-pins.md) | Which PowerToys tools stay on, Windows' own pins, and the right-click menu |
 | [20261230-animations.md](20261230-animations.md) | Whether the personal part turns animations inside windows on |
 | [20261231-python.md](20261231-python.md) | Which Python the script can install |
+| [20270101-terminal-position.md](20270101-terminal-position.md) | Where a new Windows Terminal window opens |

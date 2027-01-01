@@ -737,6 +737,7 @@ function Set-RegList {
         if ($WorkPC -and $t.NotOnWork) { Add-Result $Step $t.Name Skipped 'left alone, this is a work PC'; continue }
         if ($t.TaskbarAutoHide) { Set-TaskbarAutoHide -Name $t.Name -Step $Step; continue }
         if ($t.Animations) { Set-Animations -Name $t.Name -Step $Step; continue }
+        if ($t.TerminalPosition) { Set-TerminalPosition -Name $t.Name -Step $Step; continue }
         # Never create the key of a service this PC does not have.
         if ($t.IfPresent -and -not (Test-Path -LiteralPath $t.Key)) { Add-Result $Step $t.Name AlreadySet 'not on this PC'; continue }
         $type = if ($t.Type) { $t.Type } else { 'DWord' }
@@ -804,6 +805,44 @@ function Set-Animations {
         Add-Result $Step $Name Changed "turned $word"
     }
     catch { Add-Result $Step $Name Failed $_.Exception.Message }
+}
+
+# Where a new Windows Terminal window opens: a fifth of the main screen in from
+# the top left, or in the middle on a small screen, where that would not fit.
+# Only one line is added to Terminal's settings, which may hold comments.
+$script:TerminalSettings = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'
+function Set-TerminalPosition {
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Step)
+    if (-not (Test-Path -LiteralPath $script:TerminalSettings)) { return Add-Result $Step $Name Skipped 'left alone, Terminal is not on this PC or was never opened' }
+    try {
+        $text = [IO.File]::ReadAllText($script:TerminalSettings)
+        # Strings, comments and braces, so nothing inside a comment counts.
+        $parts = [regex]::Matches($text, '"(?:\\.|[^"\\])*"|//[^\r\n]*|/\*[\s\S]*?\*/|\{')
+        if ($parts | Where-Object { $_.Value -in '"initialPosition"', '"centerOnLaunch"' }) { return Add-Result $Step $Name AlreadySet 'already set, its settings have a place for new windows' }
+        $brace = $parts | Where-Object { $_.Value -eq '{' } | Select-Object -First 1
+        if (-not $brace) { throw "cannot read $script:TerminalSettings" }
+
+        $screen = Get-ScreenSize
+        $line = if ($screen.ScaledWidth -lt 1920 -or $screen.ScaledHeight -lt 1080) { '"centerOnLaunch": true' }
+        else { '"initialPosition": "{0},{1}"' -f [int]($screen.Width * 0.2), [int]($screen.Height * 0.2) }
+        if ($WhatIfPreference) { return Add-Result $Step $Name WhatIf "would add $line" }
+
+        $newLine = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
+        [IO.File]::WriteAllText($script:TerminalSettings, $text.Insert($brace.Index + 1, "$newLine    $line,"))
+        Add-Result $Step $Name Changed "added $line"
+    }
+    catch { Add-Result $Step $Name Failed $_.Exception.Message }
+}
+
+# The main screen in real pixels, and as Windows scales it for programs that do
+# not handle scaling, such as Windows PowerShell.
+function Get-ScreenSize {
+    Add-NativeType
+    $dc = [WIA.Native]::GetDC([IntPtr]::Zero)
+    # DESKTOPHORZRES 118, DESKTOPVERTRES 117, HORZRES 8, VERTRES 10.
+    @{ Width = [WIA.Native]::GetDeviceCaps($dc, 118); Height = [WIA.Native]::GetDeviceCaps($dc, 117)
+        ScaledWidth = [WIA.Native]::GetDeviceCaps($dc, 8); ScaledHeight = [WIA.Native]::GetDeviceCaps($dc, 10) }
+    $null = [WIA.Native]::ReleaseDC([IntPtr]::Zero, $dc)
 }
 
 
@@ -941,6 +980,12 @@ public static extern uint SetThreadExecutionState(uint flags);
 public struct APPBARDATA { public int cbSize; public IntPtr hWnd; public uint uCallbackMessage; public uint uEdge; public int left, top, right, bottom; public IntPtr lParam; }
 [DllImport("shell32.dll")]
 public static extern UIntPtr SHAppBarMessage(uint message, ref APPBARDATA data);
+[DllImport("user32.dll")]
+public static extern IntPtr GetDC(IntPtr window);
+[DllImport("user32.dll")]
+public static extern int ReleaseDC(IntPtr window, IntPtr dc);
+[DllImport("gdi32.dll")]
+public static extern int GetDeviceCaps(IntPtr dc, int index);
 '@
 }
 
