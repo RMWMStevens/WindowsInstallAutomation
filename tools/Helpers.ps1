@@ -286,9 +286,9 @@ $script:ProtectedPackages = @(
 # Only removed through the Xbox question.
 $script:XboxPackages = @('Microsoft.Xbox*', 'Microsoft.GamingApp', 'Microsoft.GamingServices', 'Microsoft.Edge.GameAssist')
 
-# Windows' copy of an app that every new account gets ("provisioned"). Read
-# once per run, it is slow; Remove-StoreApp keeps it current. Needs admin, so
-# empty in a dry run without it.
+# Windows' copy of an app that every new account gets ("provisioned"). Kept
+# after the first read, it is slow; Remove-StoreApp keeps it current. Needs
+# admin, so empty in a dry run without it.
 function Get-ProvisionedApp {
     if (-not (Test-IsAdmin)) { return }
     if ($null -eq $script:Provisioned) { $script:Provisioned = @(Get-AppxProvisionedPackage -Online) }
@@ -298,10 +298,11 @@ function Get-ProvisionedApp {
 # Installed for an account. With admin, Windows also lists copies only waiting
 # for new accounts; those do not count.
 function Get-InstalledStoreApp {
-    param([Parameter(Mandatory)][string]$Package, [switch]$Strict)
+    param([Parameter(Mandatory)][string]$Package, [switch]$Bundle, [switch]$Strict)
     $admin = Test-IsAdmin
+    $type = if ($Bundle) { @{ PackageTypeFilter = 'Bundle' } } else { @{} }
     $onError = if ($Strict) { 'Stop' } else { 'SilentlyContinue' }
-    @(Get-AppxPackage -AllUsers:$admin -Name $Package -ErrorAction $onError |
+    @(Get-AppxPackage @type -AllUsers:$admin -Name $Package -ErrorAction $onError |
         Where-Object { -not $admin -or ($_.PackageUserInformation | Where-Object { "$($_.InstallState)" -eq 'Installed' }) })
 }
 
@@ -333,7 +334,7 @@ function Remove-StoreApp {
     if ($installed) {
         try {
             # For all users, Windows wants the bundle of an app that has one.
-            $bundles = @(Get-AppxPackage -AllUsers -PackageTypeFilter Bundle -Name $Package -ErrorAction Stop)
+            $bundles = @(Get-InstalledStoreApp $Package -Bundle -Strict)
             $bundles + @($installed | Where-Object { $_.Name -notin $bundles.Name }) |
                 Remove-AppxPackage -AllUsers -ErrorAction Stop
         }
@@ -346,7 +347,7 @@ function Remove-StoreApp {
         $script:Provisioned = @(Get-AppxProvisionedPackage -Online -ErrorAction Stop)
         $left = @($script:Provisioned | Where-Object { $_.DisplayName -like $Package }) + @(Get-InstalledStoreApp $Package -Strict)
     }
-    catch { $left = 'unknown' }
+    catch { $left = 'unknown'; $errors += "check afterwards: $($_.Exception.Message.Trim())" }
     if ($left) { Add-Result remove $Name Failed ($errors -join '; ') }
     else { Add-Result remove $Name Changed "removed ($what), though Windows reported $($errors -join '; ')" }
 }
