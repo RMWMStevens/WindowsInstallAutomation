@@ -245,7 +245,7 @@ does and where it comes from.
   are gone, so other apps' entries do not show; turn one on in Settings >
   Personalization > Context Menu. Shift + right-click opens the old menu.
 - **Windows Terminal** opens new windows with the top left corner a fifth of the
-  screen's width and height in, or in the middle on a screen under 1920 x 1080
+  screen's width and height in, or in the middle on a screen under 1536 x 864
   after scaling. A position or "center on launch" already in its settings stays.
   Skipped when Terminal is not there or was never opened.
 - **Dark mode** for Windows and apps.

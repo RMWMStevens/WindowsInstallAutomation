@@ -79,7 +79,7 @@
 
         # --- Terminal ---
         @{ Name = 'Terminal opens near the middle'
-           Why  = 'Terminal settings > Startup: a new window starts a fifth of the screen in from the top left, or centred on a screen under 1920 x 1080 after scaling. A choice already there stays.'
+           Why  = 'Terminal settings > Startup: a new window starts a fifth of the screen in from the top left, or centred on a screen under 1536 x 864 after scaling. A choice already there stays.'
            TerminalPosition = $true }
 
         # --- look ---

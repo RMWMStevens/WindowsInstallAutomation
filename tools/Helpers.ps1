@@ -824,7 +824,7 @@ function Set-TerminalPosition {
 
         $screen = Get-ScreenSize
         if (-not $screen.Width -or -not $screen.ScaledWidth) { throw 'Windows did not give the screen size' }
-        $line = if ($screen.ScaledWidth -lt 1920 -or $screen.ScaledHeight -lt 1080) { '"centerOnLaunch": true' }
+        $line = if ($screen.ScaledWidth -lt 1536 -or $screen.ScaledHeight -lt 864) { '"centerOnLaunch": true' }
         else { '"initialPosition": "{0},{1}"' -f [int]($screen.Width * 0.2), [int]($screen.Height * 0.2) }
         if ($WhatIfPreference) { return Add-Result $Step $Name WhatIf "would add $line" }
 
