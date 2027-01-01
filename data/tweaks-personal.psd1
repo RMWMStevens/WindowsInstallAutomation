@@ -1,6 +1,6 @@
 @{
     # My own taste, not for other people's PCs: taskbar, Explorer, dark mode
-    # and typing, and which PowerToys tools are on.
+    # and typing, where Terminal opens, and which PowerToys tools are on.
     # Format: see tweaks-general.psd1.
     Personal = @(
 
@@ -76,6 +76,11 @@
         @{ Name = 'Right-click menu: no Notepad'
            Key  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\Preferences\extensions\Microsoft.WindowsNotepad_8wekyb3d8bbwe'
            Value = 'Enabled'; Data = 0; Explorer = $true; MinBuild = 22000 }
+
+        # --- Terminal ---
+        @{ Name = 'Terminal opens near the middle'
+           Why  = 'Terminal settings > Startup: a new window starts a fifth of the screen in from the top left, or centred on a screen under 1536 x 864 after scaling. A choice already there stays.'
+           TerminalPosition = $true }
 
         # --- look ---
         @{ Name = 'Dark mode for apps'

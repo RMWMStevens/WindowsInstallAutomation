@@ -98,7 +98,7 @@ if ($Restore) {
     }
     Write-Host ''
     Write-Host ' Removed apps are not put back: reinstall them from the Microsoft Store, OneDrive from' -ForegroundColor Yellow
-    Write-Host ' onedrive.com. Start and the taskbar keep their pins, PowerToys its settings, and the lock screen its picture.' -ForegroundColor Yellow
+    Write-Host ' onedrive.com. Start and the taskbar keep their pins, PowerToys and Terminal their settings, and the lock screen its picture.' -ForegroundColor Yellow
     exit ([int](@($script:Results | Where-Object Status -eq 'Failed').Count -gt 0))
 }
 

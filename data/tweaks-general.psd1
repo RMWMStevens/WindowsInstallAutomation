@@ -17,6 +17,8 @@
     #              Settings does it; no Key, Value or Data
     #   Animations $true: turns "Animate controls and elements inside windows"
     #              on; no Key, Value or Data
+    #   TerminalPosition $true: where a new Windows Terminal window opens, in
+    #              Terminal's own settings; no Key, Value or Data
     #   Why        what it does and where it comes from, where the name is not
     #              enough. (policy): documented by Microsoft; Windows Home ignores
     #              some. (unchecked): not confirmed on my own PC yet. (not
